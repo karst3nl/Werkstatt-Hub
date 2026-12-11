@@ -1,0 +1,32 @@
+[Unit]
+Description=Werkstatt-Hub - lokale Werkstatt-App
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=werkstatt-hub
+Group=werkstatt-hub
+WorkingDirectory=/var/lib/werkstatt-hub
+StateDirectory=werkstatt-hub
+StateDirectoryMode=0700
+Environment=WERKSTATT_HUB_ADDR=0.0.0.0:8080
+Environment=GOMAXPROCS=2
+Environment=GOMEMLIMIT=384MiB
+Environment=TMPDIR=/var/lib/werkstatt-hub
+EnvironmentFile=-/etc/werkstatt-hub/werkstatt-hub.env
+ExecStart=/opt/werkstatt-hub/bin/werkstatt-hub -addr ${WERKSTATT_HUB_ADDR} -data-dir /var/lib/werkstatt-hub
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=60s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/werkstatt-hub
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

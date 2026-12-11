@@ -1,0 +1,45 @@
+# Laufzeitdaten und lokale Konfiguration
+/data/
+/werkstatt-hub-data/
+/local/
+/backups/
+/bin/
+/dist/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.backup
+*.backup-*
+*.dump
+*.sql.gz
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.test
+coverage*
+
+# Standard-Binaries aus go build im Repository-Stamm
+/werkstatt-hub
+
+# Lokale Build- und Testartefakte
+/.cache/
+/werkstatt-hub-test/
+
+# Editor- und Betriebssystemdateien
+.DS_Store
+*.swp
+*.swo
+
+# Python-Caches für lokale Hilfsskripte
+__pycache__/
+*.pyc
+
+# SSH-Schlüssel gehören niemals ins Repository
+id_rsa
+id_ed25519

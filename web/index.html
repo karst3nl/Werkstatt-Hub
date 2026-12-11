@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta name="description" content="Werkstatt-Hub – lokale Web-App für den Werkstattalltag.">
+  <title>Dashboard · Werkstatt-Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-ideas" viewBox="0 0 24 24">
+      <path d="M9 18h6M10 21h4M8.2 14.2A7 7 0 1 1 15.8 14.2c-.8.7-1.3 1.5-1.4 2.3H9.6c-.1-.8-.6-1.6-1.4-2.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-tasks" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="m8 12 2.4 2.4L16 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-tools" viewBox="0 0 24 24">
+      <path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.5L4 16.5a2.5 2.5 0 0 0 3.5 3.5l4.7-4.7a4.5 4.5 0 0 0 5.5-6l-3 3-2.5-2.5 3-3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-materials" viewBox="0 0 24 24">
+      <path d="m4 8 8-4 8 4v8l-8 4-8-4V8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="m4 8 8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-maintenance" viewBox="0 0 24 24">
+      <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="icon-suggestions" viewBox="0 0 24 24">
+      <path d="M5 5h14v11H9l-4 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M8.5 9.5h7M8.5 12.5h4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <header class="taskbar">
+    <a class="brand" href="/" aria-label="Werkstatt-Hub Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15.2 4.8a4.8 4.8 0 0 0-5.9 6.2L4.4 15.9a2.3 2.3 0 0 0 3.3 3.3l4.9-4.9a4.8 4.8 0 0 0 6.2-5.9l-2.9 2.9-2.7-2.7 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>Werkstatt-Hub</strong>
+        <small>Lokal im Werkstattnetz</small>
+      </span>
+    </a>
+    <nav class="taskbar-nav" aria-label="Hauptnavigation">
+      <a href="/" aria-current="page">Dashboard</a>
+    </nav>
+    <div id="system-pill" class="system-pill" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="system-pill-text">System wird geprüft …</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Grundgerüst · Version <span id="hero-version">…</span></p>
+      <h1 id="hero-title">Alles für den Werkstattalltag.<br><span>An einem Ort.</span></h1>
+      <p class="hero-text">Ideen, Aufgaben, Werkzeug, Verbrauchsmaterial und Wartung – als lokale Web-App auf einem Rechner im Werkstattnetz. Keine Cloud, keine Telemetrie.</p>
+      <div class="next-step">
+        <span class="next-step-label">Nächster Schritt</span>
+        <strong id="next-step">Benutzerverwaltung und Anmeldung</strong>
+      </div>
+    </section>
+
+    <section class="modules" aria-labelledby="modules-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Bereiche</p>
+          <h2 id="modules-title">Was hier entsteht</h2>
+        </div>
+        <p class="section-note">Die Basis steht. Die Module folgen Schritt für Schritt.</p>
+      </div>
+      <div id="modules" class="module-grid" aria-live="polite" aria-busy="true">
+        <p class="loading">Bereiche werden geladen …</p>
+      </div>
+      <noscript>
+        <p class="noscript">Diese Oberfläche benötigt JavaScript. Alle Skripte werden lokal ausgeliefert.</p>
+      </noscript>
+    </section>
+
+    <section class="system-card" aria-labelledby="system-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">System</p>
+          <h2 id="system-title">Lokaler Betrieb</h2>
+        </div>
+        <span class="local-badge">ohne Cloud</span>
+      </div>
+      <dl id="system-details" class="system-details">
+        <div><dt>Version</dt><dd id="system-version">…</dd></div>
+        <div><dt>Datenbankschema</dt><dd id="system-schema">…</dd></div>
+        <div><dt>Benutzer</dt><dd id="system-users">…</dd></div>
+        <div><dt>Laufzeit</dt><dd id="system-uptime">…</dd></div>
+        <div class="wide"><dt>Datenbank</dt><dd id="system-database" class="mono">…</dd></div>
+      </dl>
+      <p id="system-error" class="error" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Werkstatt-Hub · eine lokale Anwendung für Kfz-Werkstätten</p>
+    <p class="footer-links"><a href="/api/health">Health</a><span aria-hidden="true">·</span><a href="/api/dashboard">Dashboard-API</a></p>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
