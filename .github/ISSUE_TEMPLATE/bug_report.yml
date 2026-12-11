@@ -1,0 +1,95 @@
+name: Fehler melden
+description: Einen reproduzierbaren Fehler in Werkstatt-Hub melden
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung. Bitte keine echten Kunden-, Fahrzeug- oder
+        Zugangsdaten einfügen. Screenshots und Logs nur mit fiktiven Daten.
+        Sicherheitslücken bitte nicht öffentlich melden, sondern gemäß
+        SECURITY.md über GitHub Security Advisories.
+
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Beschreibung
+      description: Was ist das Problem? Kurz und nachvollziehbar.
+      placeholder: Beim Öffnen des Dashboards ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      description: Nummerierte Schritte, mit denen das Problem reproduzierbar ist.
+      placeholder: |
+        1. Server starten
+        2. Dashboard öffnen
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Erwartetes Verhalten
+      placeholder: Die Seite zeigt ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: tatsaechlich
+    attributes:
+      label: Tatsächliches Verhalten
+      placeholder: Stattdessen erscheint ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Angezeigte Version, z. B. aus der Fußzeile oder `./werkstatt-hub -version`.
+      placeholder: v0.1.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: betriebsart
+    attributes:
+      label: Betriebsart
+      options:
+        - Raspberry Pi (Installation mit systemd)
+        - Direktstart (Binary oder Testskript)
+        - Entwicklung (go run .)
+        - Weiß nicht
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser und Gerät
+      description: Browser, Version und Betriebssystem des Clients.
+      placeholder: Firefox 133 auf Windows 11, Tablet
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs und weitere Hinweise
+      description: Relevante Ausgaben ohne echte Kundendaten, Zugangsdaten oder Backup-Inhalte.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: datenschutz
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Ich habe keine echten Kunden-, Fahrzeug- oder Zugangsdaten eingefügt.
+          required: true

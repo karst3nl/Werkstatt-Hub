@@ -23,6 +23,10 @@ Nutzer: Mitarbeiter, Azubis und Vorgesetzte. Sprache der Oberfläche: **Deutsch*
   ohne Zustimmung.
 - Kleine, thematisch saubere Commits mit klaren Nachrichten.
 - `README.md`, `CHANGELOG.md` und diese `AGENTS.md` bei Änderungen pflegen.
+- Dokumentation unter `docs/` pflegen. Sie ist die Quelle für das GitHub-Wiki;
+  Abgleich über `scripts/sync-wiki.sh`.
+- Screenshots unter `docs/images/` nur mit fiktiven Daten oder leerer
+  Testdatenbank erstellen und bei sichtbaren UI-Änderungen aktualisieren.
 - **Keine Daten im Repo:** Datenbanken, Uploads, Backups, Logs und geheime
   Konfigurationen gehören in `.gitignore`. Beispielkonfiguration nur als
   `*.example.*`.
@@ -239,6 +243,10 @@ Admin).
   mit Migrationen und Sicherung, `internal/handlers` mit Health- und
   Dashboard-API, `internal/system`, eingebettete Assets, Tests, CI, Makefile,
   Docs, Deploy-Vorlagen.
+- **0.1.1 – Repo-Politur:** README im Reifenapp-Stil mit Badges und Screenshots,
+  GitHub-Issue-/PR-Vorlagen, Dependabot, Release-Workflow, Wiki-Abgleich,
+  Screenshot-Doku und Hinweise zu Drittkomponenten. Das Dashboard rendert die
+  Modulübersicht sofort und aktualisiert sie anschließend über die API.
 - **Neuaufbau:** Das frühere Repository wurde auf Wunsch vollständig verworfen.
   Die oben beschriebenen Fachmodule sind noch **nicht** implementiert; sie werden
   in der Reihenfolge aus `docs/roadmap.md` neu aufgebaut.

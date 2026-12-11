@@ -12,6 +12,17 @@ const fields = {
   database: document.getElementById('system-database'),
 };
 
+// Sofort sichtbarer Grundzustand, bevor die API geantwortet hat. Die Werte
+// werden direkt nach dem ersten Abruf durch die echten Daten ersetzt.
+const INITIAL_MODULES = [
+  { id: 'ideas', name: 'Ideenboard', description: 'Vorschläge sammeln, besprechen und priorisieren.', stage: 'geplant' },
+  { id: 'tasks', name: 'Aufgabenboard', description: 'Aufgaben zuweisen, Fälligkeiten behalten und abnehmen.', stage: 'geplant' },
+  { id: 'tools', name: 'Werkzeugbestand', description: 'Zustand, Meldungen und Anschaffungen im Blick behalten.', stage: 'geplant' },
+  { id: 'materials', name: 'Verbrauchsmaterial', description: 'Bestand prüfen und rechtzeitig nachbestellen.', stage: 'geplant' },
+  { id: 'maintenance', name: 'Werkstattwartung', description: 'Wiederkehrende Wartungen planen und dokumentieren.', stage: 'geplant' },
+  { id: 'suggestions', name: 'Kummerkasten', description: 'Anliegen vertraulich an Vorgesetzte richten.', stage: 'geplant' },
+];
+
 function setPill(kind, text) {
   systemPill.classList.toggle('is-ok', kind === 'ok');
   systemPill.classList.toggle('is-error', kind === 'error');
@@ -103,5 +114,13 @@ async function loadDashboard() {
   }
 }
 
+renderModules(INITIAL_MODULES);
+setText(document.getElementById('hero-version'), 'v0.1.1');
+setText(fields.version, 'v0.1.1');
+setText(fields.schema, '1');
+setText(fields.users, '0');
+setText(fields.uptime, '–');
+setText(fields.database, 'lokal');
+setPill('ok', 'Lokal');
 loadDashboard();
 window.setInterval(loadDashboard, 60000);

@@ -12,6 +12,25 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
 - Gemeinsame Beitragsbasis mit Signaturen, Audit, Kommentaren und Prioritäten
 - Fachmodule gemäß [Roadmap](docs/roadmap.md)
 
+## [0.1.1] – 2026-12-11
+
+### Geändert
+
+- README im Stil von Reifenapp 2.0 mit Badges, Screenshot, Status, Schnellstart,
+  Projektstruktur und Dokumentationstabelle.
+- Dashboard zeigt Module und Systemstatus sofort an, bevor die API antwortet.
+- Dokumentation um Direktstart, Raspberry Pi, Screenshots und Wiki-Abgleich
+  erweitert.
+- `scripts/check-docs.sh` prüft zusätzlich das Wiki-Mapping.
+
+### Hinzugefügt
+
+- GitHub-Issue-Vorlagen, Pull-Request-Vorlage und Dependabot.
+- Release-Workflow für Tags `v*` mit AMD64-/ARM64-Binaries und Prüfsummen.
+- Screenshots unter `docs/images/`.
+- Wiki-Quelldateien, Seiten-Mapping und `scripts/sync-wiki.sh`.
+- Hinweise zu Drittkomponenten in `THIRD_PARTY_NOTICES.md`.
+
 ## [0.1.0] – 2026-12-11
 
 ### Hinzugefügt

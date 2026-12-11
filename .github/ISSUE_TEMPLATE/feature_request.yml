@@ -1,0 +1,42 @@
+name: Funktion wünschen
+description: Eine Idee oder Verbesserung für Werkstatt-Hub vorschlagen
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte keine echten Kunden-, Fahrzeug- oder Zugangsdaten einfügen.
+        Sicherheitslücken gehören nicht in öffentliche Issues, siehe SECURITY.md.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem oder Ausgangslage
+      description: Welche Aufgabe ist heute umständlich oder nicht möglich?
+      placeholder: Beim Prüfen des Verbrauchsmaterials fehlt ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Vorschlag
+      description: Wie könnte die Funktion aussehen oder bedient werden?
+    validations:
+      required: true
+
+  - type: textarea
+    id: nutzen
+    attributes:
+      label: Nutzen
+      description: Wer profitiert und was wird einfacher oder sicherer?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Alternativen
+      description: Gibt es andere Lösungen oder Workarounds?
+    validations:
+      required: false

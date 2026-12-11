@@ -12,12 +12,28 @@ gestartet wird und welche Struktur das Repository hat. Hier stehen die Details.
 | [Betrieb und HTTP-API](betrieb-und-api.md) | Start, Datenverzeichnis, Endpunkte, Migrationen und systemd |
 | [Roadmap](roadmap.md) | Reihenfolge der Module und Abnahmekriterien |
 
+## Installation und Betrieb
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Direktstart](einfacher-start.md) | Lokal starten, Testdatenordner und eigener Datenordner |
+| [Raspberry Pi und systemd](raspberry-pi.md) | ARM64-Build, Installation, Dienst, Logs und Sicherung |
+| [Screenshots](screenshots.md) | Aufnahmedaten und Reproduktion |
+
+## Projekt und Wiki
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Wiki-Startseite](wiki/Home.md) | Einstieg für das GitHub-Wiki |
+| [Wiki-Abgleich](wiki-sync.md) | `docs/` lokal in das Wiki übertragen |
+
 ## Grundsätze
 
-- Alles Läuft lokal im Werkstattnetz. Keine Cloud, keine CDNs und keine
+- Alles läuft lokal im Werkstattnetz. Keine Cloud, keine CDNs und keine
   Telemetrie.
 - SQLite ist die einzige Datenquelle. Schemaänderungen laufen ausschließlich
   über versionierte Migrationen.
 - Das Frontend ist statisches HTML, CSS und JavaScript ohne Build-Schritt.
 - Jedes Fachmodul bekommt ein eigenes Paket unter `internal/`, nutzt aber die
   gemeinsame Benutzer-, Audit- und Prioritätsbasis.
+- In Tests, Screenshots und Fehlerberichten nur fiktive Daten verwenden.

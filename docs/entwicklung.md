@@ -84,6 +84,25 @@ Repository angelegt.
 5. Route im `Handler.Register` registrieren.
 6. Test für den Endpunkt und die statische Auslieferung ergänzen.
 
+## Screenshots und Wiki
+
+Screenshots liegen unter `docs/images/` und zeigen ausschließlich fiktive Daten
+oder eine leere Datenbank. Aufnahmedaten und Befehle stehen in
+[docs/screenshots.md](screenshots.md). Nach sichtbaren UI-Änderungen die Bilder
+aktualisieren.
+
+Die Dateien unter `docs/` sind die Quelle für das GitHub-Wiki. Der Abgleich läuft
+lokal:
+
+```sh
+./scripts/sync-wiki.sh --dry-run   # Vorschau
+./scripts/sync-wiki.sh             # lokal committen
+./scripts/sync-wiki.sh --push      # veröffentlichen
+```
+
+Details und das Seiten-Mapping: [Wiki-Abgleich](wiki-sync.md). CI und Release
+pushen keine Wiki-Seiten.
+
 ## Datenregeln
 
 - Datenbanken, Backups, Logs und lokale Konfigurationen niemals committen.

@@ -35,6 +35,7 @@ if [[ -f README.md ]]; then
 fi
 if [[ -d docs ]]; then
   while IFS= read -r file; do
+    [[ "$file" == docs/wiki/* ]] && continue
     files+=("$file")
   done < <(find docs -type f -name '*.md' | sort)
 fi
@@ -71,6 +72,18 @@ for file in "${files[@]}"; do
     fi
   done < <(grep -noE '\]\([^)]+\)' "$file" || true)
 done
+
+if [[ -f docs/wiki-map.tsv ]]; then
+  while IFS=$'\t' read -r source page; do
+    [[ -z "$source" || "$source" == \#* ]] && continue
+    if [[ ! -f "$source" ]]; then
+      fail "Wiki-Mapping: Quelle '$source' existiert nicht"
+    fi
+    if [[ -z "$page" ]]; then
+      fail "Wiki-Mapping: Zielseite für '$source' fehlt"
+    fi
+  done < <(grep -v '^[[:space:]]*$' docs/wiki-map.tsv)
+fi
 
 if [[ -f docs/README.md ]]; then
   for file in docs/*.md; do

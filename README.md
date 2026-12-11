@@ -3,18 +3,80 @@
 **Der lokale Werkstattalltag. Auf einem Rechner. Ohne Cloud.**
 
 Werkstatt-Hub bündelt Ideen, Aufgaben, Werkzeug, Verbrauchsmaterial und Wartung
-in einer Web-App für Kfz-Werkstätten. Die Anwendung läuft als einzelner
-Go-Prozess mit SQLite im lokalen Werkstattnetz – auf einem normalen Linux-Rechner
-oder einem Raspberry Pi.
+in einer Web-App für Kfz-Werkstätten. Sie läuft als einzelner Go-Prozess mit
+SQLite im lokalen Werkstattnetz – auf einem Linux-Rechner oder Raspberry Pi.
 
-> **Stand 0.1.0:** Das Grundgerüst steht. Dashboard, Gesundheitsschnittstelle,
-> SQLite-Basis und die Projektstruktur sind umgesetzt. Die Fachmodule werden
-> jetzt Schritt für Schritt neu aufgebaut.
+[![Release](https://img.shields.io/github/v/release/karst3nl/Werkstatt-Hub?label=Release&color=2ea44f)](https://github.com/karst3nl/Werkstatt-Hub/releases/latest)
+[![CI](https://github.com/karst3nl/Werkstatt-Hub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karst3nl/Werkstatt-Hub/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/badge/Go-%E2%89%A51.26-00ADD8)](go.mod)
+[![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57)](docs/architektur.md)
+[![Linux](https://img.shields.io/badge/Linux-AMD64%20%7C%20ARM64-555)](docs/betrieb-und-api.md)
+[![Lizenz](https://img.shields.io/badge/Lizenz-MIT-2ea44f)](LICENSE)
+
+[![Dashboard von Werkstatt-Hub](docs/images/startseite.png)](docs/images/startseite.png)
+
+[Status](#status) · [Funktionen](#funktionen) · [Screenshots](#screenshots) ·
+[Schnellstart](#schnellstart) · [Struktur](#projektstruktur) ·
+[Dokumentation](#dokumentation) · [Roadmap](#roadmap)
+
+> **Stand 0.1.1:** Das Grundgerüst steht. Dashboard, Systemstatus, SQLite-Basis,
+> Migrationen, Tests und CI sind umgesetzt. Die Fachmodule werden jetzt Schritt
+> für Schritt neu aufgebaut.
+
+## Was ist Werkstatt-Hub?
+
+Eine lokale Webanwendung für den Werkstattalltag. Keine Cloud, kein Abo, keine
+Telemetrie. Alle Daten bleiben in einer SQLite-Datei auf dem eigenen Gerät.
+
+- **Lokal:** Datenbank, Konfiguration und spätere Backups bleiben auf dem
+  Rechner im Werkstattnetz.
+- **Schnell:** Ein einzelnes Binary, kein Datenbankserver und kein
+  Frontend-Build.
+- **Nachvollziehbar:** Gemeinsame Benutzer-, Signatur- und Audit-Basis für alle
+  kommenden Module.
+- **Einfach:** Statisches HTML, CSS und Vanilla JavaScript; alle Dateien werden
+  lokal ausgeliefert.
+
+## Status
+
+| Bereich | Stand |
+| --- | --- |
+| Grundgerüst, Dashboard, Systemstatus | ✅ umgesetzt |
+| SQLite, Migrationen, Sicherung vor Upgrades | ✅ umgesetzt |
+| Tests, CI, Makefile, Doku | ✅ umgesetzt |
+| Benutzerverwaltung und Admin-Anmeldung | als Nächstes |
+| Ideenboard, Aufgaben, Werkzeug, Material, Kummerkasten, Wartung | geplant |
+
+Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
+[AGENTS.md](AGENTS.md). Die Reihenfolge der Umsetzung steht in der
+[Roadmap](docs/roadmap.md).
+
+## Funktionen
+
+| Bereich | Was bereits funktioniert |
+| --- | --- |
+| **Dashboard** | Modulübersicht, Systemstatus, Health-Anzeige und lokale Oberfläche |
+| **API** | `GET /api/health` und `GET /api/dashboard` |
+| **Datenbank** | SQLite im WAL-Modus, Fremdschlüssel, versionierte Migrationen mit Prüfsummen |
+| **Sicherung** | Automatische Integritätsprüfung und Sicherung vor einem Schema-Upgrade |
+| **Frontend** | Eingebettetes HTML, CSS und JavaScript ohne externe Abhängigkeiten |
+| **Betrieb** | Datenverzeichnis außerhalb des Checkouts, systemd-Vorlage, AMD64- und ARM64-Builds |
+| **Qualität** | Go-Tests, Race-Tests, Vet, JavaScript-Syntaxprüfung und Dokumentationslinkprüfung |
+
+## Screenshots
+
+| Desktop | Mobil |
+| --- | --- |
+| [![Dashboard am Desktop](docs/images/startseite.png)](docs/images/startseite.png) | [![Dashboard auf dem Smartphone](docs/images/startseite-mobil.png)](docs/images/startseite-mobil.png) |
+
+Weitere Hinweise und Aufnahmedaten: [Screenshots](docs/screenshots.md).
 
 ## Schnellstart
 
-Voraussetzung: **Go 1.26 oder neuer**. Für das erste Laden der Abhängigkeiten
-wird Internet benötigt. Die fertige Anwendung läuft offline.
+### Aus dem Quellcode
+
+Voraussetzung: **Go 1.26 oder neuer**. Für das erstmalige Laden der
+Abhängigkeiten wird Internet benötigt. Die fertige Anwendung läuft offline.
 
 ```sh
 git clone https://github.com/karst3nl/Werkstatt-Hub.git
@@ -25,11 +87,25 @@ go run .
 
 Öffnen: **http://127.0.0.1:8080**
 
-Standardmäßig liegen Datenbank und Laufzeitdaten **außerhalb des Checkouts**
-unter `../werkstatt-hub-data/`. Beim ersten Start wird das Verzeichnis angelegt
-und die Datenbank migriert.
+Die Datenbank wird beim ersten Start automatisch angelegt. Standardmäßig liegt
+sie **außerhalb des Checkouts** unter `../werkstatt-hub-data/`.
 
-## Startoptionen
+### Release-Binary
+
+```sh
+curl --fail --location \
+  https://github.com/karst3nl/Werkstatt-Hub/releases/latest/download/werkstatt-hub-linux-amd64 \
+  --output werkstatt-hub
+chmod +x werkstatt-hub
+./werkstatt-hub
+```
+
+Für einen Raspberry Pi die Datei `werkstatt-hub-linux-arm64` verwenden.
+
+→ [Direktstart ohne systemd](docs/einfacher-start.md) ·
+[Raspberry Pi und systemd](docs/raspberry-pi.md)
+
+## Konfiguration
 
 | Flag | Umgebung | Standard | Bedeutung |
 | --- | --- | --- | --- |
@@ -38,24 +114,11 @@ und die Datenbank migriert.
 | `-migrate-only` | – | `false` | Migrationen anwenden und ohne HTTP-Server beenden |
 | `-version` | – | – | Build-Version ausgeben und beenden |
 
-Beispiel für das Werkstattnetz:
-
 ```sh
 go run . -addr 0.0.0.0:8080 -data-dir ~/werkstatt-hub-data
 ```
 
-## Was bereits funktioniert
-
-- **Dashboard** mit Modulübersicht, Systemstatus und lokalem Health-Check.
-- **JSON-API** unter `/api/health` und `/api/dashboard`.
-- **SQLite-Basis** mit WAL-Modus, Fremdschlüsseln und versionierten Migrationen
-  aus `migrations/`; vor einem Upgrade einer bestehenden Datei wird automatisch
-  eine Sicherung angelegt.
-- **Gemeinsame Basis** mit `users` und `audit_log` für die kommenden Module.
-- **Statisches Frontend** unter `web/` ohne Build-Schritt, ohne CDN und ohne
-  externe Schriftarten oder Bibliotheken.
-- **Tests** für Datenbank, Migrationen, HTTP-Routen und statische Auslieferung.
-- **CI** für Tests, Vet, JavaScript-Syntax und AMD64-/ARM64-Builds.
+Details: [Betrieb und HTTP-API](docs/betrieb-und-api.md).
 
 ## Projektstruktur
 
@@ -68,25 +131,23 @@ internal/handlers/   JSON-API und statische Auslieferung
 internal/system/     Datenverzeichnis, Umgebungsvariablen, Betriebsstatus
 migrations/          Versionierte SQL-Migrationen und embed.go
 web/                 HTML, CSS, JavaScript und Favicon
-docs/                Architektur, Entwicklung, Betrieb und Roadmap
+docs/                Architektur, Entwicklung, Betrieb, Roadmap und Screenshots
 deploy/              systemd- und Umgebungsvorlagen
-scripts/             Prüfskripte für Dokumentation und lokalen Start
+scripts/             Prüf-, Start- und Wiki-Skripte
 ```
 
-## Architektur
+## Technik
 
-**Go + SQLite + statisches HTML/CSS/JavaScript.** Ein einzelnes Binary enthält
-den HTTP-Server, die Webdateien und alle Migrationen. SQLite benötigt keinen
-eigenen Datenbankdienst. Der reine Go-Treiber `modernc.org/sqlite` erlaubt
-Builds für Raspberry Pi ohne C-Toolchain und ohne CGO.
-
-Das Frontend wird ohne Framework und ohne Build-Schritt ausgeliefert. Jede Seite
-ist eine eigene HTML-Datei; gemeinsame Logik liegt unter `web/js/`, Gestaltung
-unter `web/css/`. Der Server liefert Daten über JSON-Endpunkte, die Oberfläche
-rendert sie im Browser.
-
-Alle Daten bleiben auf dem Gerät. Es gibt keine externen Dienste, CDNs,
-Telemetrie oder Benachrichtigungsdienste.
+- **Backend:** Go ≥ 1.26 mit `net/http`, ohne Web-Framework.
+- **Datenbank:** SQLite im WAL-Modus, versionierte SQL-Migrationen,
+  Fremdschlüssel und transaktionale Vorgänge.
+- **SQLite-Treiber:** `modernc.org/sqlite` (reines Go), Builds mit
+  `CGO_ENABLED=0` für AMD64 und ARM64.
+- **Frontend:** eingebettetes HTML, CSS und Vanilla JavaScript; kein
+  Build-Schritt, kein SPA-Framework.
+- **Auslieferung:** ein einzelnes Binary mit Webdateien und Migrationen.
+- **Datenschutz:** keine Cloud, keine CDNs, keine externen Fonts, keine
+  Telemetrie.
 
 ## Entwicklung
 
@@ -99,27 +160,23 @@ make build         # bin/werkstatt-hub (AMD64)
 make build-arm64   # bin/werkstatt-hub-linux-arm64 (ARM64)
 ```
 
-Ohne Makefile:
-
-```sh
-go test ./...
-go vet ./...
-CGO_ENABLED=0 go build -trimpath -o bin/werkstatt-hub .
-```
-
-Tests verwenden ausschließlich temporäre Verzeichnisse. Datenbanken, Backups,
-Logs und lokale Konfiguration dürfen nicht versioniert werden; `.gitignore`
-schützt die üblichen Pfade.
+Voraussetzungen und Konventionen: [Entwicklung](docs/entwicklung.md) und
+[CONTRIBUTING.md](CONTRIBUTING.md). Die Tests verwenden ausschließlich
+temporäre Verzeichnisse. Datenbanken, Backups und lokale Konfigurationen dürfen
+nicht versioniert werden.
 
 ## Dokumentation
 
-| Dokument | Inhalt |
+| Thema | Einstieg |
 | --- | --- |
-| [Dokumentationsübersicht](docs/README.md) | Einstieg in alle Anleitungen |
-| [Architektur](docs/architektur.md) | Aufbau, Datenbank, Migrationen und Frontend |
-| [Entwicklung](docs/entwicklung.md) | Lokales Setup, Tests und Arbeitsweise |
-| [Betrieb und HTTP-API](docs/betrieb-und-api.md) | Start, Datenverzeichnis, Endpunkte und Migrationen |
-| [Roadmap](docs/roadmap.md) | Reihenfolge der Module und offene Punkte |
+| Einstieg | [Dokumentationsübersicht](docs/README.md) |
+| Architektur | [Aufbau, Datenbank, Migrationen, Frontend](docs/architektur.md) |
+| Entwicklung | [Lokales Setup, Tests, Konventionen](docs/entwicklung.md) |
+| Betrieb | [Start, Datenverzeichnis, HTTP-API, systemd](docs/betrieb-und-api.md) |
+| Installation | [Direktstart](docs/einfacher-start.md) · [Raspberry Pi](docs/raspberry-pi.md) |
+| Screenshots | [Aufnahmen und Reproduktion](docs/screenshots.md) |
+| Roadmap | [Reihenfolge der Module](docs/roadmap.md) |
+| Wiki | [Wiki-Startseite](docs/wiki/Home.md) · [Wiki-Sync](docs/wiki-sync.md) |
 
 ## Roadmap
 
@@ -134,9 +191,17 @@ schützt die üblichen Pfade.
 9. Werkstattwartung.
 10. Pi-Deployment, Backups und Feinschliff.
 
-Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
-[AGENTS.md](AGENTS.md).
+## Mitmachen
+
+Fehler oder Ideen als [Issue](https://github.com/karst3nl/Werkstatt-Hub/issues)
+melden. Vor Änderungen [AGENTS.md](AGENTS.md) und
+[CONTRIBUTING.md](CONTRIBUTING.md) lesen. In Tests, Screenshots und
+Fehlerberichten nur **fiktive Daten** verwenden.
+
+Sicherheitslücken bitte vertraulich über [SECURITY.md](SECURITY.md) melden.
+Änderungen an der App: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 
 [MIT-Lizenz](LICENSE) – kommerzielle Nutzung, Änderung und Weitergabe erlaubt.
+Hinweise zu eingebetteten Bibliotheken: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

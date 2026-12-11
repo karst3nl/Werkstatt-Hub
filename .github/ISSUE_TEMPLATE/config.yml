@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dokumentation und Anleitungen
+    url: https://github.com/karst3nl/Werkstatt-Hub/tree/main/docs
+    about: Architektur, Entwicklung, Betrieb und Roadmap
+  - name: Projekt-README
+    url: https://github.com/karst3nl/Werkstatt-Hub#readme
+    about: Schnellstart, Status und Projektstruktur

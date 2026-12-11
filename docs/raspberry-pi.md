@@ -1,0 +1,92 @@
+# Raspberry Pi und systemd
+
+Werkstatt-Hub läuft als einzelner Go-Prozess auf einem Raspberry Pi mit
+64-Bit-Linux. Ein Installer ist noch nicht enthalten; die Einrichtung erfolgt
+manuell über die mitgelieferten Vorlagen unter `deploy/`.
+
+## Voraussetzungen
+
+- Raspberry Pi mit 64-Bit-Linux (ARM64)
+- Beschreibbarer Datenordner, idealerweise auf einer SSD
+- Netzwerkzugang im Werkstattnetz
+- Kein Internetzugang im laufenden Betrieb erforderlich
+
+## Binary bauen
+
+Auf einem Entwicklungsrechner mit Go 1.26 oder neuer:
+
+```sh
+make build-arm64
+```
+
+Das Ergebnis liegt unter `bin/werkstatt-hub-linux-arm64`. Alternativ das
+passende Release-Binary von GitHub laden.
+
+## Installation
+
+```sh
+sudo useradd --system --home /var/lib/werkstatt-hub --shell /usr/sbin/nologin werkstatt-hub
+sudo mkdir -p /opt/werkstatt-hub/bin
+sudo install -m 0755 werkstatt-hub-linux-arm64 /opt/werkstatt-hub/bin/werkstatt-hub
+sudo install -d -m 0700 -o werkstatt-hub -g werkstatt-hub /var/lib/werkstatt-hub
+sudo install -d -m 0755 /etc/werkstatt-hub
+sudo install -m 0644 deploy/werkstatt-hub.env.example /etc/werkstatt-hub/werkstatt-hub.env
+sudo install -m 0644 deploy/werkstatt-hub.service /etc/systemd/system/werkstatt-hub.service
+```
+
+Bei Bedarf die Adresse und Go-Limits in
+`/etc/werkstatt-hub/werkstatt-hub.env` anpassen.
+
+## Dienst starten
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now werkstatt-hub
+sudo systemctl status werkstatt-hub
+```
+
+Die App ist danach unter `http://<IP-des-Pi>:8080` erreichbar.
+
+## Logs und Health
+
+```sh
+sudo journalctl -u werkstatt-hub -f
+curl -fsS http://127.0.0.1:8080/api/health
+```
+
+## Daten und Sicherung
+
+Der Dienst verwendet `-data-dir /var/lib/werkstatt-hub`. Dort liegen die
+SQLite-Datei und bei laufendem Betrieb die WAL-Dateien.
+
+Für eine Sicherung:
+
+```sh
+sudo systemctl stop werkstatt-hub
+sudo tar -C /var/lib -czf /pfad/werkstatt-hub-backup.tar.gz werkstatt-hub
+sudo systemctl start werkstatt-hub
+```
+
+Backups enthalten alle Werkstattdaten und gehören nicht in das Repository oder
+in öffentliche Fehlerberichte.
+
+## Update
+
+```sh
+sudo systemctl stop werkstatt-hub
+sudo install -m 0755 werkstatt-hub-linux-arm64 /opt/werkstatt-hub/bin/werkstatt-hub
+sudo systemctl start werkstatt-hub
+```
+
+Beim Start prüft die App das Schema. Vor einem Upgrade einer bestehenden
+Datenbank wird automatisch eine Sicherung angelegt. Bei einem Fehler startet
+die App nicht mit einem halb migrierten Stand.
+
+## Grenzen dieses Stands
+
+- Kein geführter SSD-Installer
+- Kein automatischer GitHub-Updater
+- Keine Backup-Rotation und kein NAS-Ziel
+- Noch kein Login; das Dashboard ist im Werkstattnetz offen lesbar
+
+Diese Punkte folgen gemäß [Roadmap](roadmap.md).

@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # GitHub Actions aktuell halten.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Go-Module aus go.mod, inklusive des SQLite-Treibers.
+  - package-ecosystem: gomod
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

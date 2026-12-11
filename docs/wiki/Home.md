@@ -1,0 +1,53 @@
+# Werkstatt-Hub
+
+**Der lokale Werkstattalltag. Auf einem Rechner. Ohne Cloud.**
+
+Werkstatt-Hub ist eine lokale Web-App für Kfz-Werkstätten. Ideen, Aufgaben,
+Werkzeug, Verbrauchsmaterial und Wartung sollen an einem Ort zusammenlaufen –
+ohne Cloud, ohne Abo und ohne Telemetrie.
+
+![Dashboard mit dem aktuellen Grundgerüst](https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/docs/images/startseite.png)
+
+**Aktuelle Version:** [v0.1.1](https://github.com/karst3nl/Werkstatt-Hub/releases/tag/v0.1.1) ·
+[Repository](https://github.com/karst3nl/Werkstatt-Hub) ·
+[Issues](https://github.com/karst3nl/Werkstatt-Hub/issues) ·
+[README](https://github.com/karst3nl/Werkstatt-Hub#readme)
+
+## Schnellstart
+
+| Ziel | Anleitung |
+| --- | --- |
+| Lokal starten | [Direktstart](Direktstart) |
+| Dauerbetrieb auf dem Raspberry Pi | [Raspberry Pi und systemd](Raspberry-Pi) |
+| API und Datenverzeichnis | [Betrieb und API](Betrieb-und-API) |
+| Screenshots | [Screenshots](Screenshots) |
+
+## Status
+
+Das **Grundgerüst** ist umgesetzt:
+
+- Dashboard und Systemstatus
+- SQLite im WAL-Modus
+- versionierte Migrationen mit Prüfsummen und Sicherung
+- Health- und Dashboard-API
+- statisches Frontend ohne Build-Schritt
+- Tests, CI, Makefile und systemd-Vorlage
+
+Die Fachmodule folgen Schritt für Schritt. Die Reihenfolge steht in der
+[Roadmap](Roadmap).
+
+## Technik und Entwicklung
+
+- [Architektur](Architektur) – Aufbau, Datenbank, Migrationen und Frontend
+- [Entwicklung](Entwicklung) – lokales Setup, Tests und Konventionen
+- [Betrieb und API](Betrieb-und-API) – Start, Datenverzeichnis und Endpunkte
+- [Wiki-Sync](Wiki-Sync) – Dokumentation in das Wiki übertragen
+
+## Grundsätze
+
+- Alle Daten bleiben lokal in SQLite.
+- Der Server lauscht standardmäßig nur auf `127.0.0.1`.
+- Keine externen Dienste, CDNs oder Telemetrie.
+- Backups enthalten Werkstattdaten und gehören nicht in Git oder öffentliche
+  Fehlerberichte.
+- In Tests, Screenshots und Fehlerberichten nur fiktive Daten verwenden.
