@@ -18,7 +18,7 @@ go run .
 ```
 
 Der Server läuft auf <http://127.0.0.1:8080>. Die Datenbank wird standardmäßig
-unter `../werkstatt-hub-data/werkstatt-hub.sqlite` angelegt.
+unter `~/werkstatt-hub-data/werkstatt-hub.sqlite` angelegt.
 
 Für einen eigenen Datenordner:
 

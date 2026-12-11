@@ -34,6 +34,17 @@ func TestPrepareDataDirRejectsFile(t *testing.T) {
 	}
 }
 
+func TestDefaultDataDirUsesHome(t *testing.T) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		t.Skip("Heimatverzeichnis nicht verfügbar")
+	}
+	want := filepath.Join(home, "werkstatt-hub-data")
+	if got := DefaultDataDir(); got != want {
+		t.Fatalf("DefaultDataDir = %s, erwartet %s", got, want)
+	}
+}
+
 func TestPrepareDataDirExpandsHome(t *testing.T) {
 	home, err := os.UserHomeDir()
 	if err != nil {

@@ -6,6 +6,20 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
 
 ## [Unreleased]
 
+### Geändert
+
+- Standard-Datenverzeichnis ist jetzt `~/werkstatt-hub-data` statt eines
+  relativen Pfads neben dem Checkout.
+- README und Direktstart führen zuerst den Ein-Befehl-Teststart und die
+  Pi-Installation; die Quellcode-Variante folgt danach.
+
+### Hinzugefügt
+
+- `scripts/test-werkstatt-hub.sh` lädt das aktuelle Release und startet eine
+  löschbare Testumgebung.
+- `scripts/install-werkstatt-hub.sh` installiert Werkstatt-Hub als
+  systemd-Dienst inklusive Dienstbenutzer, Datenordner und Healthcheck.
+
 ### Geplant
 
 - Benutzerverwaltung, Rollen und Admin-Anmeldung

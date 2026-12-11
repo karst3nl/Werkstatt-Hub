@@ -1,8 +1,7 @@
 # Raspberry Pi und systemd
 
 Werkstatt-Hub läuft als einzelner Go-Prozess auf einem Raspberry Pi mit
-64-Bit-Linux. Ein Installer ist noch nicht enthalten; die Einrichtung erfolgt
-manuell über die mitgelieferten Vorlagen unter `deploy/`.
+64-Bit-Linux.
 
 ## Voraussetzungen
 
@@ -11,7 +10,40 @@ manuell über die mitgelieferten Vorlagen unter `deploy/`.
 - Netzwerkzugang im Werkstattnetz
 - Kein Internetzugang im laufenden Betrieb erforderlich
 
-## Binary bauen
+## Schnellinstallation
+
+Ein Befehl lädt das ARM64-Release, legt den Dienstbenutzer an, installiert den
+systemd-Dienst und startet ihn:
+
+```sh
+curl --fail --location \
+  https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts/install-werkstatt-hub.sh \
+  --output install-werkstatt-hub.sh
+sudo bash install-werkstatt-hub.sh
+```
+
+Der Installer prüft die Architektur, installiert nach
+`/opt/werkstatt-hub/bin`, legt die Daten unter `/var/lib/werkstatt-hub` an und
+startet den Dienst. Am Ende wird die Adresse im Werkstattnetz angezeigt.
+
+Update auf eine neue Version:
+
+```sh
+sudo bash install-werkstatt-hub.sh
+```
+
+Dienst und Programm entfernen, Daten behalten:
+
+```sh
+sudo bash install-werkstatt-hub.sh --uninstall
+```
+
+## Manuelle Installation
+
+Falls der Installer nicht verwendet werden soll, lässt sich der Dienst auch
+manuell über die Vorlagen unter `deploy/` einrichten.
+
+### Binary bauen
 
 Auf einem Entwicklungsrechner mit Go 1.26 oder neuer:
 
@@ -22,7 +54,7 @@ make build-arm64
 Das Ergebnis liegt unter `bin/werkstatt-hub-linux-arm64`. Alternativ das
 passende Release-Binary von GitHub laden.
 
-## Installation
+### Dienst einrichten
 
 ```sh
 sudo useradd --system --home /var/lib/werkstatt-hub --shell /usr/sbin/nologin werkstatt-hub

@@ -15,6 +15,12 @@ ohne Cloud, ohne Abo und ohne Telemetrie.
 
 ## Schnellstart
 
+Ein Befehl lädt das aktuelle Release und startet eine löschbare Testumgebung:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts/test-werkstatt-hub.sh | bash
+```
+
 | Ziel | Anleitung |
 | --- | --- |
 | Lokal starten | [Direktstart](Direktstart) |

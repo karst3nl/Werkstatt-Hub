@@ -16,7 +16,7 @@ Reihenfolge der Ermittlung:
 
 1. Flag `-data-dir`
 2. Umgebungsvariable `WERKSTATT_HUB_DATA_DIR`
-3. Standardwert `../werkstatt-hub-data` relativ zum Arbeitsverzeichnis
+3. Standardwert `~/werkstatt-hub-data` im Home-Verzeichnis
 
 Das Verzeichnis wird mit `0700` angelegt, falls es fehlt. Darin liegt
 `werkstatt-hub.sqlite`. SQLite erzeugt bei laufendem Betrieb zusätzlich
@@ -106,7 +106,8 @@ langfristig im Browser bleiben.
 Vorlage: [`deploy/werkstatt-hub.service`](../deploy/werkstatt-hub.service) und
 [`deploy/werkstatt-hub.env.example`](../deploy/werkstatt-hub.env.example).
 
-Ablauf für einen Pi:
+Am einfachsten installiert `scripts/install-werkstatt-hub.sh` den Dienst
+inklusive Benutzer, Datenordner und Healthcheck. Manueller Ablauf für einen Pi:
 
 1. Binary nach `/opt/werkstatt-hub/bin/werkstatt-hub` kopieren.
 2. Systembenutzer `werkstatt-hub` anlegen.

@@ -18,9 +18,13 @@ const (
 	DataDirEnvironment = "WERKSTATT_HUB_DATA_DIR"
 )
 
-// DefaultDataDir liegt bewusst außerhalb des Checkouts. So bleiben Datenbank,
-// WAL-Dateien und spätere Sicherungen aus dem Repository heraus.
+// DefaultDataDir liegt bewusst außerhalb des Checkouts im Home-Verzeichnis.
+// So bleiben Datenbank, WAL-Dateien und spätere Sicherungen aus dem Repository
+// heraus und der Start funktioniert unabhängig vom aktuellen Arbeitsordner.
 func DefaultDataDir() string {
+	if home, err := os.UserHomeDir(); err == nil && strings.TrimSpace(home) != "" {
+		return filepath.Join(home, "werkstatt-hub-data")
+	}
 	return filepath.Join("..", "werkstatt-hub-data")
 }
 

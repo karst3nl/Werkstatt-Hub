@@ -2,25 +2,39 @@
 
 Zum Ausprobieren, Entwickeln oder für einen kleinen Rechner ohne festen Dienst.
 
-## Voraussetzungen
+## Ein Befehl
 
-- Linux mit Go 1.26 oder neuer, **oder** ein passendes Release-Binary
-- Ein beschreibbarer Ordner für die Datenbank
-- Optional: `curl` für den Health-Check
-
-## Variante 1: Aus dem Quellcode
+Für Linux und Raspberry Pi mit `curl`:
 
 ```sh
-git clone https://github.com/karst3nl/Werkstatt-Hub.git
-cd Werkstatt-Hub
-go mod download
-go run .
+curl -fsSL https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts/test-werkstatt-hub.sh | bash
 ```
 
-Der Server läuft auf <http://127.0.0.1:8080>. Die Datenbank wird beim ersten
-Start angelegt.
+Das Skript erkennt die Architektur, lädt das neueste Release nach
+`./werkstatt-hub-test` und startet den Server auf
+<http://127.0.0.1:8080>. Der Ordner enthält Programm und Daten und kann danach
+komplett gelöscht werden.
 
-## Variante 2: Release-Binary
+Wer das Skript vorher prüfen möchte:
+
+```sh
+curl --fail --location \
+  https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts/test-werkstatt-hub.sh \
+  --output test-werkstatt-hub.sh
+chmod +x test-werkstatt-hub.sh
+./test-werkstatt-hub.sh
+```
+
+Weitere Optionen:
+
+```sh
+./test-werkstatt-hub.sh --update        # neuestes Release laden
+./test-werkstatt-hub.sh --reset         # Testordner löschen
+./test-werkstatt-hub.sh --dir /pfad     # anderer Testordner
+./test-werkstatt-hub.sh -- --addr 0.0.0.0:8080
+```
+
+## Release-Binary manuell
 
 ```sh
 curl --fail --location \
@@ -32,7 +46,21 @@ chmod +x werkstatt-hub
 
 Für einen Raspberry Pi die Datei `werkstatt-hub-linux-arm64` verwenden.
 
-## Variante 3: Lokales Testskript
+## Aus dem Quellcode
+
+Voraussetzung: Go 1.26 oder neuer.
+
+```sh
+git clone https://github.com/karst3nl/Werkstatt-Hub.git
+cd Werkstatt-Hub
+go mod download
+go run .
+```
+
+Der Server läuft auf <http://127.0.0.1:8080>. Die Datenbank wird beim ersten
+Start angelegt.
+
+## Lokales Testskript aus dem Quellcode
 
 ```sh
 ./scripts/test-local.sh
@@ -41,7 +69,10 @@ Für einen Raspberry Pi die Datei `werkstatt-hub-linux-arm64` verwenden.
 Das Skript baut die Anwendung nach `bin/werkstatt-hub` und startet sie mit einem
 löschbaren Testdatenordner unter `${TMPDIR:-/tmp}/werkstatt-hub-test`.
 
-## Eigener Datenordner
+## Datenordner
+
+Ohne Angabe verwendet die Anwendung `~/werkstatt-hub-data`. Ein anderer Ordner
+lässt sich direkt mitgeben:
 
 ```sh
 ./werkstatt-hub -data-dir ~/werkstatt-hub-data

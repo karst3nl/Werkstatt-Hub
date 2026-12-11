@@ -73,6 +73,45 @@ Weitere Hinweise und Aufnahmedaten: [Screenshots](docs/screenshots.md).
 
 ## Schnellstart
 
+### Sofort ausprobieren
+
+Ein Befehl lädt das aktuelle Release und startet eine löschbare Testumgebung:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts/test-werkstatt-hub.sh | bash
+```
+
+Öffnen: **http://127.0.0.1:8080**
+
+Der Ordner `./werkstatt-hub-test` enthält Programm und Daten und kann danach
+komplett gelöscht werden. Wer das Skript herunterlädt, kann auch
+`./test-werkstatt-hub.sh --reset` verwenden. So lädt man es vorher herunter:
+
+```sh
+curl --fail --location \
+  https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts/test-werkstatt-hub.sh \
+  --output test-werkstatt-hub.sh
+chmod +x test-werkstatt-hub.sh
+./test-werkstatt-hub.sh
+```
+
+→ [Direktstart ohne systemd](docs/einfacher-start.md)
+
+### Dauerbetrieb auf dem Raspberry Pi
+
+```sh
+curl --fail --location \
+  https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts/install-werkstatt-hub.sh \
+  --output install-werkstatt-hub.sh
+sudo bash install-werkstatt-hub.sh
+```
+
+Der Installer lädt das passende ARM64-Release, legt den Benutzer
+`werkstatt-hub` an, installiert den systemd-Dienst und startet ihn. Danach ist
+die App unter `http://<IP-des-Pi>:8080` erreichbar.
+
+→ [Raspberry Pi und systemd](docs/raspberry-pi.md)
+
 ### Aus dem Quellcode
 
 Voraussetzung: **Go 1.26 oder neuer**. Für das erstmalige Laden der
@@ -88,29 +127,14 @@ go run .
 Öffnen: **http://127.0.0.1:8080**
 
 Die Datenbank wird beim ersten Start automatisch angelegt. Standardmäßig liegt
-sie **außerhalb des Checkouts** unter `../werkstatt-hub-data/`.
-
-### Release-Binary
-
-```sh
-curl --fail --location \
-  https://github.com/karst3nl/Werkstatt-Hub/releases/latest/download/werkstatt-hub-linux-amd64 \
-  --output werkstatt-hub
-chmod +x werkstatt-hub
-./werkstatt-hub
-```
-
-Für einen Raspberry Pi die Datei `werkstatt-hub-linux-arm64` verwenden.
-
-→ [Direktstart ohne systemd](docs/einfacher-start.md) ·
-[Raspberry Pi und systemd](docs/raspberry-pi.md)
+sie **außerhalb des Checkouts** unter `~/werkstatt-hub-data/`.
 
 ## Konfiguration
 
 | Flag | Umgebung | Standard | Bedeutung |
 | --- | --- | --- | --- |
 | `-addr` | `WERKSTATT_HUB_ADDR` | `127.0.0.1:8080` | Listenadresse; für das Werkstattnetz z. B. `0.0.0.0:8080` |
-| `-data-dir` | `WERKSTATT_HUB_DATA_DIR` | `../werkstatt-hub-data` | Datenverzeichnis für SQLite und lokale Dateien |
+| `-data-dir` | `WERKSTATT_HUB_DATA_DIR` | `~/werkstatt-hub-data` | Datenverzeichnis für SQLite und lokale Dateien |
 | `-migrate-only` | – | `false` | Migrationen anwenden und ohne HTTP-Server beenden |
 | `-version` | – | – | Build-Version ausgeben und beenden |
 
