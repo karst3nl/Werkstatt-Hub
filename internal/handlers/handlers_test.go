@@ -19,8 +19,9 @@ func newTestHandler(t *testing.T) *Handler {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = db.Close() })
-	return New(db, "test", path, time.Now())
+	store := database.NewStore(db)
+	t.Cleanup(func() { _ = store.Close() })
+	return New(store, "test", path, time.Now(), Options{SessionTTL: time.Hour})
 }
 
 func TestHealth(t *testing.T) {

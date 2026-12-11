@@ -15,7 +15,7 @@ const fields = {
 // Sofort sichtbarer Grundzustand, bevor die API geantwortet hat. Die Werte
 // werden direkt nach dem ersten Abruf durch die echten Daten ersetzt.
 const INITIAL_MODULES = [
-  { id: 'ideas', name: 'Ideenboard', description: 'Vorschläge sammeln, besprechen und priorisieren.', stage: 'geplant' },
+  { id: 'ideas', name: 'Ideenboard', description: 'Vorschläge sammeln, besprechen und priorisieren.', stage: 'aktiv', path: '/ideas.html' },
   { id: 'tasks', name: 'Aufgabenboard', description: 'Aufgaben zuweisen, Fälligkeiten behalten und abnehmen.', stage: 'geplant' },
   { id: 'tools', name: 'Werkzeugbestand', description: 'Zustand, Meldungen und Anschaffungen im Blick behalten.', stage: 'geplant' },
   { id: 'materials', name: 'Verbrauchsmaterial', description: 'Bestand prüfen und rechtzeitig nachbestellen.', stage: 'geplant' },
@@ -44,8 +44,9 @@ function formatUptime(seconds) {
 }
 
 function moduleCard(module) {
-  const article = document.createElement('article');
+  const article = document.createElement(module.path ? 'a' : 'article');
   article.className = 'module-card';
+  if (module.path) article.href = module.path;
 
   const icon = document.createElement('span');
   icon.className = 'module-icon';
@@ -94,7 +95,6 @@ async function loadDashboard() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
 
-    if (data.version) setText(document.getElementById('hero-version'), data.version);
     if (data.next_step) setText(document.getElementById('next-step'), data.next_step);
     renderModules(data.modules);
 
@@ -115,8 +115,7 @@ async function loadDashboard() {
 }
 
 renderModules(INITIAL_MODULES);
-setText(document.getElementById('hero-version'), 'v0.1.1');
-setText(fields.version, 'v0.1.1');
+setText(fields.version, 'v0.2.0');
 setText(fields.schema, '1');
 setText(fields.users, '0');
 setText(fields.uptime, '–');

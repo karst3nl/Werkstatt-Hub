@@ -77,7 +77,14 @@ sudo systemctl enable --now werkstatt-hub
 sudo systemctl status werkstatt-hub
 ```
 
-Die App ist danach unter `http://<IP-des-Pi>:8080` erreichbar.
+Die App ist danach unter `http://<IP-des-Pi>:8080` erreichbar. Beim ersten Start
+steht das zufällige Admin-Startpasswort im Dienstprotokoll:
+
+```sh
+sudo journalctl -u werkstatt-hub | grep Startpasswort
+```
+
+Danach `http://<IP-des-Pi>:8080/admin` öffnen und das Passwort ändern.
 
 ## Logs und Health
 

@@ -37,6 +37,14 @@ func main() {
 		return
 	}
 
+	sessionTTL, err := system.SessionTTL()
+	if err != nil {
+		log.Fatal(err)
+	}
+	priorityScale, err := system.PriorityScaleFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
 	started := time.Now()
 	directory, err := system.PrepareDataDir(*dataDir)
 	if err != nil {
@@ -47,19 +55,53 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer db.Close()
+	store := database.NewStore(db)
+	defer store.Close()
 	if *migrateOnly {
 		log.Printf("Datenbank bereit: %s (Schema %d)", databasePath, database.CurrentSchema)
 		return
+	}
+
+	ctx := context.Background()
+	if err = store.DeleteExpiredSessions(ctx); err != nil {
+		log.Printf("Abgelaufene Sitzungen konnten nicht bereinigt werden: %v", err)
+	}
+	credentials, err := store.EnsureAdminBootstrap(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, credential := range credentials {
+		log.Print("============================================================")
+		log.Print("Admin-Ersteinrichtung")
+		log.Printf("Benutzer:     %s", credential.Name)
+		log.Printf("Startpasswort: %s", credential.Password)
+		log.Print("Bitte nach der ersten Anmeldung ändern.")
+		log.Print("============================================================")
 	}
 
 	web, err := fs.Sub(assets, "web")
 	if err != nil {
 		log.Fatal(err)
 	}
-	app := handlers.New(db, version, databasePath, started)
+	app := handlers.New(store, version, databasePath, started, handlers.Options{
+		SessionTTL:    sessionTTL,
+		SecureCookies: system.SecureCookies(),
+		PriorityScale: priorityScale,
+	})
 	mux := http.NewServeMux()
 	app.Register(mux)
+	mux.HandleFunc("GET /admin", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/admin.html", http.StatusFound)
+	})
+	mux.HandleFunc("GET /admin/login", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/admin.html", http.StatusFound)
+	})
+	mux.HandleFunc("GET /admin/password", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/admin.html", http.StatusFound)
+	})
+	mux.HandleFunc("GET /admin/", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/admin.html", http.StatusFound)
+	})
 	mux.Handle("GET /", staticCache(handlers.StaticSite(web)))
 
 	server := &http.Server{
@@ -73,6 +115,7 @@ func main() {
 
 	log.Printf("Werkstatt-Hub %s: http://%s", version, *addr)
 	log.Printf("Datenbank: %s (Schema %d)", databasePath, database.CurrentSchema)
+	log.Printf("Admin: http://%s/admin", *addr)
 
 	signals, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stopSignals()

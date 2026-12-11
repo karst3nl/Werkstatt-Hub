@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta name="description" content="Ideenboard von Werkstatt-Hub.">
+  <title>Ideenboard · Werkstatt-Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/ideas.css">
+</head>
+<body>
+  <header class="taskbar">
+    <a class="brand" href="/" aria-label="Werkstatt-Hub Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15.2 4.8a4.8 4.8 0 0 0-5.9 6.2L4.4 15.9a2.3 2.3 0 0 0 3.3 3.3l4.9-4.9a4.8 4.8 0 0 0 6.2-5.9l-2.9 2.9-2.7-2.7 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>Werkstatt-Hub</strong>
+        <small>Lokal im Werkstattnetz</small>
+      </span>
+    </a>
+    <nav class="breadcrumb" aria-label="Pfad">
+      <a href="/">Start</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span aria-current="page">Ideenboard</span>
+    </nav>
+    <a class="taskbar-action" href="/admin.html">Admin</a>
+    <div class="system-pill is-ok" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Lokal</span>
+    </div>
+  </header>
+
+  <main class="ideas-main">
+    <h1 class="visually-hidden">Ideenboard</h1>
+
+    <div class="ideas-toolbar">
+      <div id="name-session" class="name-session" aria-live="polite"></div>
+      <button id="toggle-create" class="button" type="button">Neue Idee</button>
+    </div>
+
+    <p id="ideas-message" class="status-message" role="status" aria-live="polite" hidden></p>
+
+    <section id="create-panel" class="admin-card" hidden aria-labelledby="create-title">
+      <h2 id="create-title">Neue Idee</h2>
+      <form id="create-idea-form" class="form-grid">
+        <div class="field field-wide">
+          <label for="create-title-input">Titel</label>
+          <input id="create-title-input" maxlength="200" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="create-category">Kategorie</label>
+          <input id="create-category" list="category-list" maxlength="100" autocomplete="off" required>
+          <datalist id="category-list"></datalist>
+        </div>
+        <div class="field">
+          <label for="create-author">Ersteller</label>
+          <select id="create-author" required>
+            <option value="">Bitte wählen</option>
+          </select>
+        </div>
+        <div class="field field-wide">
+          <label for="create-description">Beschreibung</label>
+          <textarea id="create-description" rows="5" maxlength="10000" required></textarea>
+        </div>
+        <div class="form-actions field-wide">
+          <button type="submit" class="button">Idee anlegen</button>
+        </div>
+      </form>
+      <p id="create-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="admin-card" aria-labelledby="filter-title">
+      <h2 id="filter-title">Filter</h2>
+      <form id="filter-form" class="filter-grid">
+        <div class="field">
+          <label for="filter-category">Kategorie</label>
+          <select id="filter-category">
+            <option value="">Alle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status">
+            <option value="">Alle</option>
+            <option value="neu">Neu</option>
+            <option value="in_pruefung">In Prüfung</option>
+            <option value="geplant">Geplant</option>
+            <option value="umgesetzt">Umgesetzt</option>
+            <option value="abgelehnt">Abgelehnt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-employee">Mitarbeiter-Prio</label>
+          <select id="filter-employee">
+            <option value="">Alle</option>
+            <option value="none">Noch nicht gesetzt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-supervisor">Vorgesetzten-Prio</label>
+          <select id="filter-supervisor">
+            <option value="">Alle</option>
+            <option value="none">Noch nicht gesetzt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-sort">Sortierung</label>
+          <select id="filter-sort">
+            <option value="updated">Zuletzt geändert</option>
+            <option value="created">Neueste</option>
+            <option value="employee_priority">Mitarbeiter-Priorität</option>
+            <option value="supervisor_priority">Vorgesetzten-Priorität</option>
+          </select>
+        </div>
+        <label class="check-row filter-check" for="filter-deviation">
+          <input id="filter-deviation" type="checkbox"> Starke Abweichung
+        </label>
+        <div class="form-actions field-wide">
+          <button id="reset-filters" type="button" class="button secondary">Zurücksetzen</button>
+          <button type="submit" class="button">Anwenden</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="ideas-list" class="idea-grid" aria-live="polite" aria-busy="true"></div>
+    <p id="ideas-empty" class="empty" hidden>Keine Ideen gefunden.</p>
+    <p id="ideas-error" class="error" role="alert" hidden></p>
+  </main>
+
+  <script src="/js/priorities.js" defer></script>
+  <script src="/js/name-session.js" defer></script>
+  <script src="/js/ideas.js" defer></script>
+</body>
+</html>

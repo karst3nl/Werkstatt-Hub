@@ -18,6 +18,25 @@ Kunden- oder Fahrzeugdaten, keine Zugangsdaten, Passwörter, Schlüssel und kein
 Backup-Dateien enthalten. Für Fehlerberichte ausschließlich fiktive
 Beispieldaten verwenden.
 
+## Admin-Anmeldung und Sitzungen
+
+- Admin-Passwörter werden ausschließlich als gesalzene PBKDF2-SHA256-Hashes mit
+  600.000 Runden gespeichert.
+- Das Startpasswort wird beim ersten Serverstart einmalig in der lokalen Konsole
+  ausgegeben. Es gehört nicht in Issues, Screenshots, Chats oder öffentliche
+  Logs.
+- Sitzungscookies sind `HttpOnly` und `SameSite=Lax`. Schreibende Admin-Anfragen
+  benötigen ein CSRF-Token.
+- Passwort-, Rollen- und Aktivstatusänderungen beenden bestehende Sitzungen.
+- Die optionale Namenssitzung auf dem Ideenboard ist keine Authentifizierung.
+  Sie gewährt keine Admin-Rechte; Admin-Aktionen bleiben dem Passwortlogin
+  vorbehalten.
+- Über normales HTTP sind Anmeldedaten im lokalen Netz nicht
+  transportverschlüsselt. Für HTTPS einen Reverse Proxy davorschalten und
+  `WERKSTATT_HUB_SECURE_COOKIES=true` setzen.
+- Backups enthalten Benutzer- und Passwortdaten und dürfen nicht veröffentlicht
+  werden.
+
 ## Unterstützte Versionen
 
 Sicherheitskorrekturen erscheinen für die jeweils aktuelle Release-Reihe.
@@ -25,7 +44,7 @@ Sicherheitskorrekturen erscheinen für die jeweils aktuelle Release-Reihe.
 
 | Version | Unterstützt |
 | --- | --- |
-| 0.1.x | Ja |
+| 0.2.x | Ja |
 | älter | Nein, bitte aktualisieren |
 
 ## Geltungsbereich

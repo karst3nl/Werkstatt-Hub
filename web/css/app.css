@@ -90,22 +90,46 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .brand-text strong { font-size: 16px; letter-spacing: -.02em; }
 .brand-text small { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
 
-.taskbar-nav { display: flex; gap: 6px; margin-left: 10px; }
-
-.taskbar-nav a {
-  display: inline-flex;
+.breadcrumb {
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 8px 13px;
-  border-radius: 10px;
+  gap: 2px;
+  margin-left: 10px;
+  min-width: 0;
   color: var(--muted);
   font-size: 14px;
   font-weight: 650;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--muted);
   text-decoration: none;
 }
 
-.taskbar-nav a:hover { background: var(--surface-soft); color: var(--text); }
-.taskbar-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-strong); }
+.breadcrumb a:hover { background: var(--surface-soft); color: var(--text); }
+.breadcrumb [aria-current="page"] { padding: 6px 8px; color: var(--text); font-weight: 750; }
+.breadcrumb-sep { color: var(--line-strong); font-weight: 400; }
+
+.taskbar-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.taskbar-action:hover { background: var(--surface-soft); color: var(--text); }
 
 .system-pill {
   display: inline-flex;
@@ -228,6 +252,8 @@ main {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
   box-shadow: 0 1px 0 rgba(32, 32, 28, .02);
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
@@ -366,10 +392,11 @@ main {
   .taskbar { flex-wrap: wrap; gap: 8px 14px; padding: 10px 16px; }
   .brand { margin-right: auto; }
   .brand-text small { display: none; }
-  .taskbar-nav { order: 3; width: 100%; margin-left: 0; }
-  .taskbar-nav a { flex: 1; justify-content: center; background: var(--surface); border: 1px solid var(--line); }
-  .system-pill { margin-left: 0; }
-  .system-pill #system-pill-text { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  .taskbar-action { order: 2; }
+  .system-pill { order: 3; margin-left: auto; }
+  .breadcrumb { order: 4; width: 100%; margin-left: 0; padding-bottom: 2px; overflow-x: auto; white-space: nowrap; }
+  .breadcrumb a, .breadcrumb [aria-current="page"] { padding: 4px 6px; }
+  .system-pill #system-pill-text { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
   main { width: min(100% - 28px, var(--max)); padding-top: 34px; }
   .module-grid { grid-template-columns: 1fr; }
   .module-card { min-height: 0; }

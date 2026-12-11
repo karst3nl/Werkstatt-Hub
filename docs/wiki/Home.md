@@ -8,7 +8,7 @@ ohne Cloud, ohne Abo und ohne Telemetrie.
 
 ![Dashboard mit dem aktuellen Grundgerüst](https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/docs/images/startseite.png)
 
-**Aktuelle Version:** [v0.1.1](https://github.com/karst3nl/Werkstatt-Hub/releases/tag/v0.1.1) ·
+**Aktuelle Version:** [v0.2.0](https://github.com/karst3nl/Werkstatt-Hub/releases/tag/v0.2.0) ·
 [Repository](https://github.com/karst3nl/Werkstatt-Hub) ·
 [Issues](https://github.com/karst3nl/Werkstatt-Hub/issues) ·
 [README](https://github.com/karst3nl/Werkstatt-Hub#readme)
@@ -23,6 +23,8 @@ curl -fsSL https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts
 
 | Ziel | Anleitung |
 | --- | --- |
+| Erste Admin-Anmeldung | [Benutzer und Anmeldung](Benutzer-und-Anmeldung) |
+| Ideen, Prioritäten und Kommentare | [Ideenboard](Ideenboard) |
 | Lokaler Test ohne GitHub | [Lokaler Test](Lokaler-Test) |
 | Lokal starten | [Direktstart](Direktstart) |
 | Dauerbetrieb auf dem Raspberry Pi | [Raspberry Pi und systemd](Raspberry-Pi) |
@@ -34,9 +36,12 @@ curl -fsSL https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts
 Das **Grundgerüst** ist umgesetzt:
 
 - Dashboard und Systemstatus
+- Admin-Anmeldung mit Startpasswort und Pflicht-Passwortwechsel
+- Benutzerverwaltung mit Rollen und Sitzungswiderruf
+- Ideenboard mit Namenssitzung, Signaturen, Kommentaren und zwei Prioritäten
 - SQLite im WAL-Modus
 - versionierte Migrationen mit Prüfsummen und Sicherung
-- Health- und Dashboard-API
+- Health-, Dashboard- und Admin-API
 - statisches Frontend ohne Build-Schritt
 - Tests, CI, Makefile und systemd-Vorlage
 
@@ -45,6 +50,8 @@ Die Fachmodule folgen Schritt für Schritt. Die Reihenfolge steht in der
 
 ## Technik und Entwicklung
 
+- [Benutzer und Anmeldung](Benutzer-und-Anmeldung) – Admin-Login und Benutzerverwaltung
+- [Ideenboard](Ideenboard) – Ideen, Namenssitzung, Prioritäten und Kommentare
 - [Architektur](Architektur) – Aufbau, Datenbank, Migrationen und Frontend
 - [Entwicklung](Entwicklung) – lokales Setup, Tests und Konventionen
 - [Betrieb und API](Betrieb-und-API) – Start, Datenverzeichnis und Endpunkte

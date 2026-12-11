@@ -61,7 +61,8 @@ go run .
 ```
 
 Der Server läuft auf <http://127.0.0.1:8080>. Die Datenbank wird beim ersten
-Start angelegt.
+Start angelegt. Das zufällige Admin-Startpasswort steht einmalig im Terminal;
+die Administration liegt unter <http://127.0.0.1:8080/admin>.
 
 ## Lokales Testskript aus dem Quellcode
 

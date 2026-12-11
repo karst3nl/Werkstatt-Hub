@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta name="description" content="Idee in Werkstatt-Hub.">
+  <title>Idee · Werkstatt-Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/ideas.css">
+</head>
+<body>
+  <header class="taskbar">
+    <a class="brand" href="/" aria-label="Werkstatt-Hub Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15.2 4.8a4.8 4.8 0 0 0-5.9 6.2L4.4 15.9a2.3 2.3 0 0 0 3.3 3.3l4.9-4.9a4.8 4.8 0 0 0 6.2-5.9l-2.9 2.9-2.7-2.7 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>Werkstatt-Hub</strong>
+        <small>Lokal im Werkstattnetz</small>
+      </span>
+    </a>
+    <nav class="breadcrumb" aria-label="Pfad">
+      <a href="/">Start</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <a href="/ideas.html">Ideenboard</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span id="breadcrumb-current" class="breadcrumb-current" aria-current="page">Idee</span>
+    </nav>
+    <a class="taskbar-action" href="/admin.html">Admin</a>
+    <div class="system-pill is-ok" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Lokal</span>
+    </div>
+  </header>
+
+  <main class="ideas-main">
+    <div class="ideas-toolbar">
+      <div id="name-session" class="name-session" aria-live="polite"></div>
+      <a href="/ideas.html" class="button secondary">Zurück zum Ideenboard</a>
+    </div>
+
+    <p id="detail-message" class="status-message" role="status" aria-live="polite" hidden></p>
+    <p id="detail-error" class="error" role="alert" hidden></p>
+
+    <article id="idea-detail" class="admin-card idea-detail" aria-busy="true">
+      <div id="idea-content"></div>
+    </article>
+
+    <section id="edit-panel" class="admin-card" hidden aria-labelledby="edit-title">
+      <h2 id="edit-title">Idee bearbeiten</h2>
+      <form id="edit-form" class="form-grid">
+        <div class="field field-wide">
+          <label for="edit-title-input">Titel</label>
+          <input id="edit-title-input" maxlength="200" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="edit-category">Kategorie</label>
+          <input id="edit-category" maxlength="100" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="edit-status">Status</label>
+          <select id="edit-status">
+            <option value="neu">Neu</option>
+            <option value="in_pruefung">In Prüfung</option>
+            <option value="geplant">Geplant</option>
+            <option value="umgesetzt">Umgesetzt</option>
+            <option value="abgelehnt">Abgelehnt</option>
+          </select>
+        </div>
+        <div class="field field-wide">
+          <label for="edit-description">Beschreibung</label>
+          <textarea id="edit-description" rows="5" maxlength="10000" required></textarea>
+        </div>
+        <div class="form-actions field-wide">
+          <button type="submit" class="button">Speichern</button>
+        </div>
+      </form>
+      <p id="edit-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="priority-panel" class="admin-card" hidden aria-labelledby="priority-title">
+      <h2 id="priority-title">Prioritäten</h2>
+      <div class="priority-editor">
+        <div id="employee-priority-row" class="priority-editor-row">
+          <label for="employee-priority-select">Mitarbeiter-Priorität</label>
+          <div class="priority-controls">
+            <select id="employee-priority-select"></select>
+            <button id="save-employee-priority" class="button small" type="button">Speichern</button>
+          </div>
+        </div>
+        <div id="supervisor-priority-row" class="priority-editor-row">
+          <label for="supervisor-priority-select">Vorgesetzten-Priorität</label>
+          <div class="priority-controls">
+            <select id="supervisor-priority-select"></select>
+            <button id="save-supervisor-priority" class="button small" type="button">Speichern</button>
+          </div>
+        </div>
+      </div>
+      <p id="priority-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="admin-card" aria-labelledby="comments-title">
+      <h2 id="comments-title">Kommentare</h2>
+      <div id="comments-list" class="comment-list"></div>
+      <p id="comments-empty" class="empty" hidden>Noch keine Kommentare.</p>
+      <form id="comment-form" class="comment-form" hidden>
+        <label for="comment-body">Neuer Kommentar</label>
+        <textarea id="comment-body" rows="3" maxlength="2000" required></textarea>
+        <div class="form-actions">
+          <button type="submit" class="button">Kommentar senden</button>
+        </div>
+      </form>
+      <p id="comment-hint" class="hint" hidden>Zum Kommentieren bitte oben einen Namen wählen.</p>
+      <p id="comment-error" class="error" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <script src="/js/priorities.js" defer></script>
+  <script src="/js/name-session.js" defer></script>
+  <script src="/js/idea.js" defer></script>
+</body>
+</html>

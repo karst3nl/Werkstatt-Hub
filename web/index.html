@@ -45,9 +45,12 @@
         <small>Lokal im Werkstattnetz</small>
       </span>
     </a>
-    <nav class="taskbar-nav" aria-label="Hauptnavigation">
-      <a href="/" aria-current="page">Dashboard</a>
+    <nav class="breadcrumb" aria-label="Pfad">
+      <a href="/">Start</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span aria-current="page">Dashboard</span>
     </nav>
+    <a class="taskbar-action" href="/admin.html">Admin</a>
     <div id="system-pill" class="system-pill" role="status" aria-live="polite">
       <span class="dot" aria-hidden="true"></span>
       <span id="system-pill-text">Lokal</span>
@@ -56,12 +59,11 @@
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Grundgerüst · Version <span id="hero-version">…</span></p>
       <h1 id="hero-title">Alles für den Werkstattalltag.<br><span>An einem Ort.</span></h1>
       <p class="hero-text">Ideen, Aufgaben, Werkzeug, Verbrauchsmaterial und Wartung – als lokale Web-App auf einem Rechner im Werkstattnetz. Keine Cloud, keine Telemetrie.</p>
       <div class="next-step">
         <span class="next-step-label">Nächster Schritt</span>
-        <strong id="next-step">Benutzerverwaltung und Anmeldung</strong>
+        <strong id="next-step">Aufgabenboard und Erinnerungen</strong>
       </div>
     </section>
 

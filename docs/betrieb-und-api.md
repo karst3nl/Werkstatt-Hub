@@ -24,6 +24,24 @@ Das Verzeichnis wird mit `0700` angelegt, falls es fehlt. Darin liegt
 bereinigt; für eine Sicherung die Anwendung stoppen und den gesamten Ordner
 kopieren.
 
+## Sitzungen und Cookies
+
+| Umgebung | Standard | Bedeutung |
+| --- | --- | --- |
+| `WERKSTATT_HUB_SESSION_TTL` | `12h` | Sitzungsdauer, erlaubt 1s bis 168h |
+| `WERKSTATT_HUB_SECURE_COOKIES` | `false` | `Secure`-Flag für HTTPS |
+| `WERKSTATT_HUB_PRIORITY_MIN` | `1` | Kleinste Prioritätsstufe |
+| `WERKSTATT_HUB_PRIORITY_MAX` | `5` | Größte Prioritätsstufe |
+
+Das Admin-Sitzungscookie heißt `werkstatt_hub_admin`. Für die optionale
+Namenssitzung auf dem Ideenboard gibt es zusätzlich `werkstatt_hub_name`.
+Beide sind `HttpOnly` und `SameSite=Lax`. Schreibende Anfragen benötigen das
+CSRF-Token der jeweiligen Sitzung im Header `X-CSRF-Token`.
+
+Beim ersten Start wird das Konto `Admin` angelegt. Das zufällige Startpasswort
+steht einmalig in der Serverkonsole und wird nach der ersten Anmeldung
+zwangsweise geändert. Details: [Benutzer und Anmeldung](benutzer-und-anmeldung.md).
+
 ## Migrationen
 
 Beim Start wird die Schemaversion geprüft:
@@ -54,7 +72,7 @@ Unavailable`.
 {
   "status": "ok",
   "version": "development",
-  "schema": 1,
+  "schema": 3,
   "checked_at": "2026-12-11T19:00:00Z"
 }
 ```
@@ -67,7 +85,7 @@ Liefert Modulübersicht, nächsten Schritt und Systemstatus.
 {
   "app": "Werkstatt-Hub",
   "version": "development",
-  "next_step": "Benutzerverwaltung und Anmeldung",
+  "next_step": "Aufgabenboard und Erinnerungen",
   "modules": [
     {
       "id": "ideas",
@@ -78,22 +96,95 @@ Liefert Modulübersicht, nächsten Schritt und Systemstatus.
   ],
   "system": {
     "version": "development",
-    "schema": 1,
+    "schema": 3,
     "database": "/pfad/werkstatt-hub.sqlite",
     "started_at": "2026-12-11T19:00:00Z",
     "uptime_seconds": 12,
-    "users": 0
+    "users": 1
   }
 }
 ```
+
+## Namenssitzung und Ideen
+
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| `GET` | `/api/users` | Aktive Benutzer für Ersteller- und Namensauswahl |
+| `GET` | `/api/session/actor` | Aktuelle Admin- oder Namenssitzung |
+| `POST` | `/api/session/name` | Namen ohne Passwort wählen |
+| `DELETE` | `/api/session/name` | Namenssitzung beenden |
+| `GET` | `/api/ideas` | Ideenliste mit Filtern und Sortierung |
+| `POST` | `/api/ideas` | Idee mit ausgewähltem Ersteller anlegen |
+| `GET` | `/api/ideas/{id}` | Detail, Kommentare und eigene Rechte |
+| `PUT` | `/api/ideas/{id}` | Idee bearbeiten |
+| `PUT` | `/api/ideas/{id}/employee-priority` | Mitarbeiter-Priorität setzen |
+| `PUT` | `/api/ideas/{id}/supervisor-priority` | Vorgesetzten-Priorität setzen |
+| `POST` | `/api/ideas/{id}/comments` | Kommentar anlegen |
+
+`POST /api/ideas` benötigt keine Sitzung; der Ersteller wird im Body als
+`author_id` gewählt. Alle anderen schreibenden Ideen-Anfragen benötigen eine
+Admin- oder Namenssitzung und das passende CSRF-Token.
+
+Unterstützte Filter: `category`, `status`, `employee_priority`,
+`supervisor_priority` (jeweils auch `none`), `deviation=1` und `sort`
+(`updated`, `created`, `employee_priority`, `supervisor_priority`).
+
+Fehlercodes der Ideen-API sind `invalid`, `invalid_id`, `not_found`,
+`unauthorized`, `forbidden`, `csrf` und `version_conflict`.
+
+## Admin-API
+
+Geschützte Routen benötigen das Sitzungscookie `werkstatt_hub_admin`.
+Schreibende Anfragen benötigen zusätzlich `X-CSRF-Token`.
+
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| `GET` | `/api/admin/session` | Sitzung, Benutzer und CSRF-Token |
+| `POST` | `/api/admin/login` | Anmeldung |
+| `POST` | `/api/admin/logout` | Sitzung beenden |
+| `POST` | `/api/admin/password` | Eigenes Passwort ändern |
+| `GET` | `/api/admin/users` | Benutzerliste |
+| `POST` | `/api/admin/users` | Benutzer anlegen |
+| `PUT` | `/api/admin/users/{id}` | Benutzer ändern |
+| `DELETE` | `/api/admin/users/{id}` | Benutzer löschen |
+
+Anmeldung:
+
+```sh
+curl -c cookies.txt -H 'Content-Type: application/json' \
+  -d '{"name":"Admin","password":"START-PASSWORT"}' \
+  http://127.0.0.1:8080/api/admin/login
+```
+
+Die Antwort enthält `csrf_token`. Danach zum Beispiel:
+
+```sh
+curl -b cookies.txt \
+  http://127.0.0.1:8080/api/admin/users
+```
+
+Vor dem ersten Passwortwechsel antworten geschützte Routen mit `403` und
+`code: "password_change_required"`. Weitere Fehlercodes sind
+`invalid_credentials`, `unauthorized`, `csrf`, `invalid`, `conflict`,
+`password_required`, `last_admin` und `self_protection`.
 
 ### Statische Seiten
 
 | Pfad | Inhalt |
 | --- | --- |
 | `/` | Dashboard |
+| `/admin` | Weiterleitung zur Administration |
+| `/admin.html` | Anmeldung und Benutzerverwaltung |
+| `/ideas.html` | Ideenboard |
+| `/idea.html?id=…` | Ideendetail |
 | `/css/app.css` | Gemeinsame Gestaltung |
+| `/css/admin.css` | Administrative Gestaltung |
+| `/css/ideas.css` | Ideenboard-Gestaltung |
 | `/js/app.js` | Dashboard-Logik |
+| `/js/admin.js` | Admin-Logik |
+| `/js/ideas.js`, `/js/idea.js` | Ideenboard-Logik |
+| `/js/name-session.js` | Optionale Namenssitzung |
+| `/js/priorities.js` | Prioritätsanzeige |
 | `/favicon.svg` | Lokales Icon |
 
 Unbekannte Pfade liefern `404` mit der eigenen Fehlerseite. Alle JSON-Antworten
@@ -117,7 +208,12 @@ inklusive Benutzer, Datenordner und Healthcheck. Manueller Ablauf für einen Pi:
 
 Der Dienst schreibt nach `/var/lib/werkstatt-hub`. Die Adresse ist
 standardmäßig `0.0.0.0:8080`; im lokalen Netz ist die App dann über
-`http://<IP>:8080` erreichbar.
+`http://<IP>:8080` erreichbar. Das Startpasswort des ersten Starts steht im
+Journal:
+
+```sh
+sudo journalctl -u werkstatt-hub | grep Startpasswort
+```
 
 ## Sicherheit
 
@@ -125,4 +221,12 @@ standardmäßig `0.0.0.0:8080`; im lokalen Netz ist die App dann über
 - Für das Werkstattnetz `0.0.0.0:8080` nur in einem vertrauenswürdigen LAN
   verwenden.
 - Kein Portforwarding, keine öffentliche Erreichbarkeit.
+- Admin-Passwörter werden nur als PBKDF2-SHA256-Hash gespeichert.
+- Das Startpasswort erscheint einmalig in der Konsole; danach ändern und nicht
+  in Issues oder Logs veröffentlichen.
+- Die Namenssitzung ist keine Authentifizierung und gewährt keine Admin-Rechte.
+  Schreibende Ideen-Anfragen benötigen trotzdem ein CSRF-Token.
+- Über normales HTTP sind Anmeldedaten im LAN nicht transportverschlüsselt. Für
+  HTTPS einen Reverse Proxy davorschalten und
+  `WERKSTATT_HUB_SECURE_COOKIES=true` setzen.
 - Backups enthalten alle Werkstattdaten und gehören nicht ins Repository.

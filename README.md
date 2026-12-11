@@ -19,9 +19,10 @@ SQLite im lokalen Werkstattnetz – auf einem Linux-Rechner oder Raspberry Pi.
 [Schnellstart](#schnellstart) · [Struktur](#projektstruktur) ·
 [Dokumentation](#dokumentation) · [Roadmap](#roadmap)
 
-> **Stand 0.1.1:** Das Grundgerüst steht. Dashboard, Systemstatus, SQLite-Basis,
-> Migrationen, Tests und CI sind umgesetzt. Die Fachmodule werden jetzt Schritt
-> für Schritt neu aufgebaut.
+> **Stand 0.2.0:** Grundgerüst, Administration und Ideenboard stehen. Dashboard,
+> SQLite-Basis, Migrationen, Admin-Anmeldung, Benutzerverwaltung, Namenssitzung,
+> Signaturen, Audit, Kommentare und beide Prioritäten sind umgesetzt. Als
+> Nächstes folgt das Aufgabenboard.
 
 ## Was ist Werkstatt-Hub?
 
@@ -43,9 +44,11 @@ Telemetrie. Alle Daten bleiben in einer SQLite-Datei auf dem eigenen Gerät.
 | --- | --- |
 | Grundgerüst, Dashboard, Systemstatus | ✅ umgesetzt |
 | SQLite, Migrationen, Sicherung vor Upgrades | ✅ umgesetzt |
+| Benutzerverwaltung und Admin-Anmeldung | ✅ umgesetzt |
+| Gemeinsame Beitragsbasis und Ideenboard | ✅ umgesetzt |
 | Tests, CI, Makefile, Doku | ✅ umgesetzt |
-| Benutzerverwaltung und Admin-Anmeldung | als Nächstes |
-| Ideenboard, Aufgaben, Werkzeug, Material, Kummerkasten, Wartung | geplant |
+| Aufgabenboard und Erinnerungen | als Nächstes |
+| Werkzeug, Material, Kummerkasten, Wartung | geplant |
 
 Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
 [AGENTS.md](AGENTS.md). Die Reihenfolge der Umsetzung steht in der
@@ -56,7 +59,12 @@ Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
 | Bereich | Was bereits funktioniert |
 | --- | --- |
 | **Dashboard** | Modulübersicht, Systemstatus, Health-Anzeige und lokale Oberfläche |
-| **API** | `GET /api/health` und `GET /api/dashboard` |
+| **Administration** | Admin-Anmeldung, Pflicht-Passwortwechsel und Benutzerverwaltung mit Rollen |
+| **Ideenboard** | Ideen anlegen, filtern, kommentieren, priorisieren und Status führen |
+| **Beitragsbasis** | Unveränderliche Signaturen, Audit-Log, Kommentare und zwei Prioritäten |
+| **Namenssitzung** | Mitarbeiter und Vorgesetzte wählen ihren Namen ohne Passwort |
+| **Sicherheit** | PBKDF2-SHA256, HttpOnly-/SameSite-Cookies, CSRF-Schutz und signierte Sitzungen |
+| **API** | Health, Dashboard, Ideen, Namenssitzung und geschützte Admin-Endpunkte |
 | **Datenbank** | SQLite im WAL-Modus, Fremdschlüssel, versionierte Migrationen mit Prüfsummen |
 | **Sicherung** | Automatische Integritätsprüfung und Sicherung vor einem Schema-Upgrade |
 | **Frontend** | Eingebettetes HTML, CSS und JavaScript ohne externe Abhängigkeiten |
@@ -68,6 +76,10 @@ Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
 | Desktop | Mobil |
 | --- | --- |
 | [![Dashboard am Desktop](docs/images/startseite.png)](docs/images/startseite.png) | [![Dashboard auf dem Smartphone](docs/images/startseite-mobil.png)](docs/images/startseite-mobil.png) |
+
+| Administration | Ideenboard | Idee |
+| --- | --- | --- |
+| [![Admin-Anmeldung](docs/images/admin-login.png)](docs/images/admin-login.png) | [![Ideenboard](docs/images/ideenboard.png)](docs/images/ideenboard.png) | [![Idee mit Prioritäten](docs/images/idee.png)](docs/images/idee.png) |
 
 Weitere Hinweise und Aufnahmedaten: [Screenshots](docs/screenshots.md).
 
@@ -88,6 +100,23 @@ unter `${TMPDIR:-/tmp}/werkstatt-hub-test` an und startet den Server auf
 benötigt.
 
 → [Lokaler Test ohne GitHub](docs/lokal-testen.md)
+
+### Erste Anmeldung
+
+Beim ersten Start wird das Konto **Admin** angelegt. Das zufällige
+**Startpasswort** steht einmalig in der Serverkonsole. Danach:
+
+1. **http://127.0.0.1:8080/admin** öffnen
+2. mit `Admin` und dem Startpasswort anmelden
+3. ein eigenes Passwort festlegen
+4. Benutzer anlegen und verwalten
+
+Das Ideenboard liegt unter **http://127.0.0.1:8080/ideas.html**. Dort können
+Mitarbeiter und Vorgesetzte zusätzlich ihren Namen für Kommentare und
+Bewertungen wählen.
+
+Details: [Benutzer und Anmeldung](docs/benutzer-und-anmeldung.md) ·
+[Ideenboard](docs/ideenboard.md).
 
 ### Sofort ausprobieren (Release)
 
@@ -153,6 +182,10 @@ sie **außerhalb des Checkouts** unter `~/werkstatt-hub-data/`.
 | `-data-dir` | `WERKSTATT_HUB_DATA_DIR` | `~/werkstatt-hub-data` | Datenverzeichnis für SQLite und lokale Dateien |
 | `-migrate-only` | – | `false` | Migrationen anwenden und ohne HTTP-Server beenden |
 | `-version` | – | – | Build-Version ausgeben und beenden |
+| – | `WERKSTATT_HUB_SESSION_TTL` | `12h` | Sitzungsdauer, erlaubt 1s bis 168h |
+| – | `WERKSTATT_HUB_SECURE_COOKIES` | `false` | Secure-Flag für Sitzungscookies hinter HTTPS |
+| – | `WERKSTATT_HUB_PRIORITY_MIN` | `1` | Kleinste Prioritätsstufe |
+| – | `WERKSTATT_HUB_PRIORITY_MAX` | `5` | Größte Prioritätsstufe |
 
 ```sh
 go run . -addr 0.0.0.0:8080 -data-dir ~/werkstatt-hub-data
@@ -166,8 +199,9 @@ Details: [Betrieb und HTTP-API](docs/betrieb-und-api.md).
 main.go              Start, Flags, HTTP-Routen, Einbetten der Webdateien
 startup.go           Datenverzeichnis und lokale Betriebspfade
 static_cache.go      Cache-Regeln für CSS, JavaScript und HTML
-internal/database/   SQLite öffnen, PRAGMAs, Migrationen, Sicherungen
-internal/handlers/   JSON-API und statische Auslieferung
+internal/auth/       Passwort-Hashing, Tokens und Sitzungskryptografie
+internal/database/   SQLite, Migrationen, Benutzer, Sitzungen und Audit-Log
+internal/handlers/   JSON-API, Admin-Routen und statische Auslieferung
 internal/system/     Datenverzeichnis, Umgebungsvariablen, Betriebsstatus
 migrations/          Versionierte SQL-Migrationen und embed.go
 web/                 HTML, CSS, JavaScript und Favicon
@@ -213,6 +247,8 @@ nicht versioniert werden.
 | Architektur | [Aufbau, Datenbank, Migrationen, Frontend](docs/architektur.md) |
 | Entwicklung | [Lokales Setup, Tests, Konventionen](docs/entwicklung.md) |
 | Betrieb | [Start, Datenverzeichnis, HTTP-API, systemd](docs/betrieb-und-api.md) |
+| Administration | [Benutzer und Anmeldung](docs/benutzer-und-anmeldung.md) |
+| Ideenboard | [Ideen, Prioritäten, Kommentare und Rechte](docs/ideenboard.md) |
 | Installation | [Direktstart](docs/einfacher-start.md) · [Raspberry Pi](docs/raspberry-pi.md) |
 | Screenshots | [Aufnahmen und Reproduktion](docs/screenshots.md) |
 | Roadmap | [Reihenfolge der Module](docs/roadmap.md) |
@@ -221,9 +257,9 @@ nicht versioniert werden.
 ## Roadmap
 
 1. **Grundgerüst** – erledigt.
-2. Benutzerverwaltung, Rollen und Admin-Anmeldung.
-3. Gemeinsame Beitragsbasis mit Signaturen, Audit, Kommentaren und Prioritäten.
-4. Ideenboard.
+2. **Benutzerverwaltung, Rollen und Admin-Anmeldung** – erledigt.
+3. **Gemeinsame Beitragsbasis** mit Signaturen, Audit, Kommentaren und Prioritäten – erledigt.
+4. **Ideenboard** – erledigt.
 5. Aufgabenboard mit Erinnerungen und Abnahme.
 6. Werkzeugbestand, Meldungen und Anschaffungen.
 7. Verbrauchsmaterialien mit Bestandswarnungen.

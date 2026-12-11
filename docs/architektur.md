@@ -13,8 +13,9 @@ Browser
   │  JSON von /api/*
   ▼
 net/http (main.go)
-  ├─ internal/handlers     HTTP-Routen, JSON, statische Auslieferung
-  ├─ internal/database     SQLite öffnen, Migrationen, Sicherungen
+  ├─ internal/handlers     HTTP-Routen, Admin-API, statische Auslieferung
+  ├─ internal/database     SQLite, Benutzer, Sitzungen, Migrationen, Audit
+  ├─ internal/auth         Passwort-Hashing, Tokens und Sitzungskryptografie
   ├─ internal/system       Datenverzeichnis, Umgebung, Betriebspfade
   └─ migrations/*.sql      versioniertes Schema
         │
@@ -39,6 +40,18 @@ Kennt keine Datenbank und keine HTTP-Routen. Verantwortlich für das
 Datenverzeichnis: Flag, Umgebungsvariable oder Standardwert, Pfadprüfung und
 Anlegen mit restriktiven Rechten.
 
+### `internal/auth`
+
+Enthält keine Datenbank- und keine HTTP-Abhängigkeiten:
+
+- PBKDF2-SHA256 mit 600.000 Runden und zufälligem Salt
+- Passwortprüfung mit konstanter Vergleichszeit
+- Prüfung der Passwortlänge und UTF-8-Grenzen
+- zufällige Tokens für Admin- und Namenssitzungen sowie CSRF
+- SHA-256-Hash für gespeicherte Sitzungstokens
+- Sitzungsarten `admin` und `name` sind getrennt; eine Namenssitzung gewährt
+  keine Admin-Rechte
+
 ### `internal/database`
 
 Öffnet SQLite mit:
@@ -59,11 +72,23 @@ Transaktion an. Jede Migration wird mit Version, Dateiname und SHA-256-Prüfsumm
 in `schema_migrations` festgehalten. Eine veränderte Migration oder eine Lücke
 in der Historie führt zu einem Startfehler statt zu stillen Änderungen.
 
+Das `Store`-Objekt bündelt Benutzerverwaltung, Passwort-Hashes, Sitzungen,
+Ideen, Kommentare und Audit-Log. Änderungen an Rolle, Aktivstatus oder Passwort
+laufen in einer Transaktion und beenden bestehende Sitzungen. Der letzte aktive
+Admin und das eigene Konto sind geschützt.
+
+Ideen speichern ihre unveränderliche Signatur getrennt vom aktuellen
+Benutzernamen. Text-, Status- und Prioritätsänderungen prüfen die Version,
+schreiben das Audit-Log und beenden bei Bedarf keine Sitzungen. Kommentare sind
+über `entity_type` und `entity_id` für weitere Module vorbereitet.
+
 ### `internal/handlers`
 
-Enthält den gemeinsamen `Handler` mit Datenbank, Version, Datenbankpfad und
-Startzeit. Neue Fachmodule hängen ihre Routen in `Handler.Register` ein oder
-bekommen einen eigenen Handler, der denselben Mux ergänzt.
+Enthält den gemeinsamen `Handler` mit Store, Version, Datenbankpfad und
+Startzeit. Öffentliche Routen liefern Health, Dashboard, Benutzerliste,
+Namenssitzung und Ideen; die Admin-Routen prüfen Sitzung,
+Passwortwechselpflicht und CSRF-Token. Neue Fachmodule hängen ihre Routen in
+`Handler.Register` ein.
 
 Die JSON-Antworten setzen `Cache-Control: no-store`. Fehler werden mit einem
 passenden HTTP-Status und einer kurzen deutschen Meldung geliefert.
@@ -73,9 +98,14 @@ passenden HTTP-Status und einer kurzen deutschen Meldung geliefert.
 Statische Oberfläche ohne Framework:
 
 - `index.html` – Dashboard
+- `admin.html` – Anmeldung und Benutzerverwaltung
+- `ideas.html` – Ideenboard, Filter und neue Ideen
+- `idea.html` – Ideendetail, Prioritäten und Kommentare
 - `404.html` – eigene Fehlerseite
-- `css/app.css` – gemeinsame Gestaltung
-- `js/app.js` – Dashboard-Logik
+- `css/app.css`, `css/admin.css`, `css/ideas.css` – Gestaltung
+- `js/app.js`, `js/admin.js`, `js/ideas.js`, `js/idea.js` – Seitenlogik
+- `js/name-session.js`, `js/priorities.js` – gemeinsame Namenssitzung und
+  Prioritätsanzeige
 - `favicon.svg`
 
 Neue Seiten erhalten eine eigene HTML-Datei, binden `/css/app.css` und ihre
@@ -90,7 +120,7 @@ Nummer:
 
 ```text
 001_initial.sql
-002_users_auth.sql
+002_admin_auth.sql
 003_ideas.sql
 ```
 

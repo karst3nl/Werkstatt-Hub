@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -16,7 +18,87 @@ const (
 	AddrEnvironment = "WERKSTATT_HUB_ADDR"
 	// DataDirEnvironment legt das Standard-Datenverzeichnis fest.
 	DataDirEnvironment = "WERKSTATT_HUB_DATA_DIR"
+	// SessionTTLEnvironment legt die Sitzungsdauer fest.
+	SessionTTLEnvironment = "WERKSTATT_HUB_SESSION_TTL"
+	// SecureCookiesEnvironment aktiviert das Secure-Flag für Sitzungscookies.
+	SecureCookiesEnvironment = "WERKSTATT_HUB_SECURE_COOKIES"
+	// PriorityMinEnvironment legt die kleinste Prioritätsstufe fest.
+	PriorityMinEnvironment = "WERKSTATT_HUB_PRIORITY_MIN"
+	// PriorityMaxEnvironment legt die größte Prioritätsstufe fest.
+	PriorityMaxEnvironment = "WERKSTATT_HUB_PRIORITY_MAX"
 )
+
+// PriorityScale beschreibt die gemeinsame Skala beider Prioritäten.
+type PriorityScale struct {
+	Min int
+	Max int
+}
+
+// Valid prüft die Grenzen der Skala.
+func (p PriorityScale) Valid() bool {
+	return p.Min >= 1 && p.Max > p.Min && p.Max <= 100
+}
+
+// Contains prüft, ob ein Wert auf der Skala liegt.
+func (p PriorityScale) Contains(value int) bool {
+	return value >= p.Min && value <= p.Max
+}
+
+// StrongDeviation ist die kleinste Differenz, die als starke Abweichung gilt.
+func (p PriorityScale) StrongDeviation() int {
+	return (p.Max-p.Min)/2 + 1
+}
+
+// PriorityScaleFromEnv liest die konfigurierte Skala. Standard ist 1 bis 5.
+func PriorityScaleFromEnv() (PriorityScale, error) {
+	scale := PriorityScale{Min: 1, Max: 5}
+	if value := strings.TrimSpace(os.Getenv(PriorityMinEnvironment)); value != "" {
+		parsed, err := strconv.Atoi(value)
+		if err != nil {
+			return PriorityScale{}, fmt.Errorf("%s ist keine Zahl: %w", PriorityMinEnvironment, err)
+		}
+		scale.Min = parsed
+	}
+	if value := strings.TrimSpace(os.Getenv(PriorityMaxEnvironment)); value != "" {
+		parsed, err := strconv.Atoi(value)
+		if err != nil {
+			return PriorityScale{}, fmt.Errorf("%s ist keine Zahl: %w", PriorityMaxEnvironment, err)
+		}
+		scale.Max = parsed
+	}
+	if !scale.Valid() {
+		return PriorityScale{}, fmt.Errorf("Prioritätsskala muss 1 ≤ Min < Max ≤ 100 erfüllen")
+	}
+	return scale, nil
+}
+
+// SessionTTL liest die Sitzungsdauer aus der Umgebung. Standard sind 12
+// Stunden, maximal 168 Stunden.
+func SessionTTL() (time.Duration, error) {
+	value := strings.TrimSpace(os.Getenv(SessionTTLEnvironment))
+	if value == "" {
+		return 12 * time.Hour, nil
+	}
+	ttl, err := time.ParseDuration(value)
+	if err != nil {
+		return 0, fmt.Errorf("%s ist keine gültige Dauer: %w", SessionTTLEnvironment, err)
+	}
+	if ttl <= 0 || ttl > 168*time.Hour {
+		return 0, fmt.Errorf("%s muss zwischen 1s und 168h liegen", SessionTTLEnvironment)
+	}
+	return ttl, nil
+}
+
+// SecureCookies liest das Cookie-Flag aus der Umgebung.
+func SecureCookies() bool {
+	value := strings.ToLower(strings.TrimSpace(os.Getenv(SecureCookiesEnvironment)))
+	switch value {
+	case "1", "true", "yes", "on":
+		return true
+	default:
+		return false
+	}
+}
 
 // DefaultDataDir liegt bewusst außerhalb des Checkouts im Home-Verzeichnis.
 // So bleiben Datenbank, WAL-Dateien und spätere Sicherungen aus dem Repository

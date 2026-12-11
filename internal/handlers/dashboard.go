@@ -13,6 +13,7 @@ type module struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Stage       string `json:"stage"`
+	Path        string `json:"path,omitempty"`
 }
 
 type systemInfo struct {
@@ -36,17 +37,17 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
 
-	var users int
-	if err := h.db.QueryRowContext(ctx, "SELECT count(*) FROM users").Scan(&users); err != nil {
+	users, err := h.store.CountUsers(ctx)
+	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Datenbank nicht erreichbar"})
 		return
 	}
 	response := dashboardResponse{
 		App:      "Werkstatt-Hub",
 		Version:  h.version,
-		NextStep: "Benutzerverwaltung und Anmeldung",
+		NextStep: "Aufgabenboard und Erinnerungen",
 		Modules: []module{
-			{ID: "ideas", Name: "Ideenboard", Description: "Vorschläge sammeln, besprechen und priorisieren.", Stage: "geplant"},
+			{ID: "ideas", Name: "Ideenboard", Description: "Vorschläge sammeln, besprechen und priorisieren.", Stage: "aktiv", Path: "/ideas.html"},
 			{ID: "tasks", Name: "Aufgabenboard", Description: "Aufgaben zuweisen, Fälligkeiten behalten und abnehmen.", Stage: "geplant"},
 			{ID: "tools", Name: "Werkzeugbestand", Description: "Zustand, Meldungen und Anschaffungen im Blick behalten.", Stage: "geplant"},
 			{ID: "materials", Name: "Verbrauchsmaterial", Description: "Bestand prüfen und rechtzeitig nachbestellen.", Stage: "geplant"},

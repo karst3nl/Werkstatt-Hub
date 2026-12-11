@@ -13,43 +13,50 @@ Die fachlichen Details stehen in [AGENTS.md](../AGENTS.md).
 - Dashboard, Health- und Dashboard-API
 - Tests, CI, Makefile, Docs und Deploy-Vorlagen
 
-## 1. Benutzer, Rollen und Anmeldung
+## 1. Benutzer, Rollen und Anmeldung – erledigt
 
 **Ziel:** Admin-Passwort, optionale Namenssitzung und Rollenprüfungen.
 
-- Admin-Konto beim ersten Start mit einmaligem Startpasswort
-- verpflichtender Passwortwechsel
-- PBKDF2-SHA256 mit Salt und hoher Iterationszahl
-- Sitzungen mit Ablaufzeit und Widerruf bei Passwort- oder Rollenwechsel
-- Benutzerverwaltung nur durch vollständig angemeldete Admins
-- Löschen erhält historische Datensätze
-- letzter aktiver Admin ist geschützt
+- ✅ Admin-Konto beim ersten Start mit einmaligem Startpasswort
+- ✅ verpflichtender Passwortwechsel
+- ✅ PBKDF2-SHA256 mit Salt und 600.000 Runden
+- ✅ Sitzungen mit Ablaufzeit und Widerruf bei Passwort- oder Rollenwechsel
+- ✅ Benutzerverwaltung nur durch vollständig angemeldete Admins
+- ✅ Löschen erhält historische Datensätze
+- ✅ letzter aktiver Admin und eigenes Konto sind geschützt
+- ⏳ optionale Namenssitzung für Mitarbeiter/Vorgesetzte (folgt mit Schritt 2)
 
 **Abnahme:** Admin kann sich anmelden, Passwort wechseln, Nutzer anlegen und
-deaktivieren; geschützte Routen weisen fehlende Rechte ab.
+deaktivieren; geschützte Routen weisen fehlende Rechte ab. ✅
 
-## 2. Gemeinsame Beitragsbasis
+Die Bedienung steht in [Benutzer und Anmeldung](benutzer-und-anmeldung.md).
+
+## 2. Gemeinsame Beitragsbasis – erledigt
 
 **Ziel:** Einheitliche Grundlage für alle Fachmodule.
 
-- Signaturen mit Nutzer, Name und Serverzeit
-- Audit-Log mit Akteur, Aktion, altem und neuem Stand
-- Kommentare
-- zwei Prioritäten mit konfigurierbarer Skala
-- starke Abweichung sichtbar markieren
-- Versionsprüfung gegen veraltete Formulare
+- ✅ Signaturen mit Nutzer, Name und Serverzeit
+- ✅ Audit-Log mit Akteur, Aktion, altem und neuem Stand
+- ✅ Kommentare
+- ✅ zwei Prioritäten mit konfigurierbarer Skala
+- ✅ starke Abweichung sichtbar markieren
+- ✅ Versionsprüfung gegen veraltete Formulare
+- ✅ optionale Namenssitzung für Mitarbeiter und Vorgesetzte
 
 **Abnahme:** Ein Testbeitrag kann signiert, kommentiert, priorisiert und
-auditiert werden; veraltete Formulare werden abgewiesen.
+auditiert werden; veraltete Formulare werden abgewiesen. ✅
 
-## 3. Ideenboard
+## 3. Ideenboard – erledigt
 
-- Titel, Beschreibung, Kategorie und Status
-- Status: Neu, In Prüfung, Geplant, Umgesetzt, Abgelehnt
-- Filter und Sortierung nach beiden Prioritäten
-- Erstellerwahl ohne Sitzungswechsel
+- ✅ Titel, Beschreibung, Kategorie und Status
+- ✅ Status: Neu, In Prüfung, Geplant, Umgesetzt, Abgelehnt
+- ✅ Filter und Sortierung nach beiden Prioritäten
+- ✅ Erstellerwahl ohne Sitzungswechsel
+- ✅ Kommentare, Prioritätsrechte und Detailseite
 
-## 4. Aufgabenboard
+Bedienung: [Ideenboard](ideenboard.md).
+
+## 4. Aufgabenboard – als Nächstes
 
 - Kanban: Offen, In Arbeit, Zur Kontrolle, Erledigt
 - Fälligkeit und Erinnerungen auf dem Dashboard

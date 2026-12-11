@@ -25,7 +25,7 @@ func (h *Handler) health(w http.ResponseWriter, r *http.Request) {
 		CheckedAt: time.Now().UTC().Format(time.RFC3339),
 	}
 	status := http.StatusOK
-	if err := h.db.PingContext(ctx); err != nil {
+	if err := h.store.Ping(ctx); err != nil {
 		response.Status = "error"
 		status = http.StatusServiceUnavailable
 	}

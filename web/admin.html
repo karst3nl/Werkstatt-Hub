@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta name="description" content="Administration von Werkstatt-Hub.">
+  <title>Administration · Werkstatt-Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+  <header class="taskbar">
+    <a class="brand" href="/" aria-label="Werkstatt-Hub Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15.2 4.8a4.8 4.8 0 0 0-5.9 6.2L4.4 15.9a2.3 2.3 0 0 0 3.3 3.3l4.9-4.9a4.8 4.8 0 0 0 6.2-5.9l-2.9 2.9-2.7-2.7 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>Werkstatt-Hub</strong>
+        <small>Lokal im Werkstattnetz</small>
+      </span>
+    </a>
+    <nav class="breadcrumb" aria-label="Pfad">
+      <a href="/">Start</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <a id="breadcrumb-admin" href="/admin.html" aria-current="page">Administration</a>
+      <span id="breadcrumb-sep" class="breadcrumb-sep" aria-hidden="true" hidden>/</span>
+      <span id="breadcrumb-current" aria-current="page" hidden></span>
+    </nav>
+    <div id="admin-status" class="system-pill" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="admin-status-text">Nicht angemeldet</span>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section id="login-view" class="admin-card admin-narrow" aria-labelledby="login-title">
+      <h1 id="login-title">Anmelden</h1>
+      <p class="muted">Die Administration ist passwortgeschützt. Für das Ideenboard wählen Mitarbeiter und Vorgesetzte ihren Namen ohne Passwort.</p>
+      <form id="login-form" class="form-stack" autocomplete="on">
+        <label for="login-name">Benutzername</label>
+        <input id="login-name" name="name" value="Admin" autocomplete="username" required>
+        <label for="login-password">Passwort</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="button">Anmelden</button>
+      </form>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="password-view" class="admin-card admin-narrow" aria-labelledby="password-title" hidden>
+      <h1 id="password-title">Passwort ändern</h1>
+      <p id="password-help" class="muted">Das Startpasswort muss vor der Benutzerverwaltung geändert werden.</p>
+      <form id="password-form" class="form-stack" autocomplete="on">
+        <label for="current-password">Aktuelles Passwort</label>
+        <input id="current-password" name="current_password" type="password" autocomplete="current-password" required>
+        <label for="new-password">Neues Passwort</label>
+        <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="12" required>
+        <label for="repeat-password">Neues Passwort wiederholen</label>
+        <input id="repeat-password" name="repeat_password" type="password" autocomplete="new-password" minlength="12" required>
+        <p class="hint">12 bis 128 Zeichen. Das neue Passwort muss sich vom bisherigen unterscheiden.</p>
+        <div class="form-actions">
+          <button id="password-back" class="button secondary" type="button" hidden>Zurück zur Verwaltung</button>
+          <button type="submit" class="button">Passwort speichern</button>
+        </div>
+      </form>
+      <p id="password-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="admin-view" hidden>
+      <h1 class="visually-hidden">Benutzerverwaltung</h1>
+      <div class="admin-toolbar">
+        <div class="admin-head-actions">
+          <button id="change-own-password" class="button secondary" type="button">Passwort ändern</button>
+          <button id="logout" class="button secondary" type="button">Abmelden</button>
+        </div>
+      </div>
+      <p id="admin-message" class="status-message" role="status" aria-live="polite" hidden></p>
+
+      <section class="admin-card" aria-labelledby="create-user-title">
+        <h2 id="create-user-title">Neuen Benutzer anlegen</h2>
+        <form id="create-user-form" class="form-grid">
+          <div class="field">
+            <label for="create-name">Name</label>
+            <input id="create-name" name="name" maxlength="100" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="create-role">Rolle</label>
+            <select id="create-role" name="role">
+              <option value="mitarbeiter">Mitarbeiter</option>
+              <option value="vorgesetzter">Vorgesetzter</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div id="create-password-wrap" class="field field-wide" hidden>
+            <label for="create-password">Temporäres Passwort</label>
+            <div class="input-row">
+              <input id="create-password" name="password" type="text" autocomplete="new-password" minlength="12">
+              <button id="generate-create-password" class="button secondary" type="button">Generieren</button>
+            </div>
+            <p class="hint">Der neue Admin muss dieses Passwort bei der ersten Anmeldung ändern.</p>
+          </div>
+          <div class="form-actions field-wide">
+            <button type="submit" class="button">Benutzer anlegen</button>
+          </div>
+        </form>
+        <p id="create-error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section class="admin-card" aria-labelledby="user-list-title">
+        <div class="section-head">
+          <h2 id="user-list-title">Benutzer</h2>
+          <button id="reload-users" class="button secondary" type="button">Aktualisieren</button>
+        </div>
+        <div class="table-wrap">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Rolle</th>
+                <th scope="col">Status</th>
+                <th scope="col">Passwort</th>
+                <th scope="col">Letzte Anmeldung</th>
+                <th scope="col"><span class="visually-hidden">Aktionen</span></th>
+              </tr>
+            </thead>
+            <tbody id="user-rows"></tbody>
+          </table>
+        </div>
+        <p id="users-empty" class="empty" hidden>Keine Benutzer gefunden.</p>
+        <p id="users-error" class="error" role="alert" hidden></p>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="edit-dialog" class="admin-dialog" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <h2 id="edit-title">Benutzer bearbeiten</h2>
+      <p id="edit-hint" class="muted"></p>
+      <div class="form-stack">
+        <label for="edit-name">Name</label>
+        <input id="edit-name" maxlength="100" required>
+        <label for="edit-role">Rolle</label>
+        <select id="edit-role">
+          <option value="mitarbeiter">Mitarbeiter</option>
+          <option value="vorgesetzter">Vorgesetzter</option>
+          <option value="admin">Admin</option>
+        </select>
+        <label class="check-row" for="edit-active">
+          <input id="edit-active" type="checkbox"> Aktiv
+        </label>
+        <div id="edit-password-wrap" hidden>
+          <label for="edit-password">Neues temporäres Passwort</label>
+          <div class="input-row">
+            <input id="edit-password" type="text" autocomplete="new-password" minlength="12">
+            <button id="generate-edit-password" class="button secondary" type="button">Generieren</button>
+          </div>
+          <p class="hint">Setzt ein neues Passwort und beendet alle Sitzungen dieses Benutzers.</p>
+        </div>
+      </div>
+      <p id="edit-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="edit-cancel" class="button secondary" type="button">Abbrechen</button>
+        <button type="submit" class="button">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>

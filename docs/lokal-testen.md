@@ -53,9 +53,18 @@ Beenden mit `Strg+C` im Terminal.
 - Health-API: <http://127.0.0.1:8080/api/health>
 - Dashboard-API: <http://127.0.0.1:8080/api/dashboard>
 - Fehlerseite für unbekannte Pfade
+- Admin-Anmeldung unter <http://127.0.0.1:8080/admin>
+- Benutzerverwaltung nach dem Passwortwechsel
 
-Es gibt in diesem Stand noch keine Anmeldung. Das Dashboard ist direkt
-erreichbar.
+Das Dashboard ist ohne Anmeldung erreichbar. Für die Administration gilt:
+
+1. Beim ersten Start steht das zufällige **Admin-Startpasswort** im Terminal.
+2. `/admin` öffnen.
+3. Mit `Admin` und dem Startpasswort anmelden.
+4. Ein eigenes Passwort festlegen.
+5. Benutzer anlegen und verwalten.
+
+Details: [Benutzer und Anmeldung](benutzer-und-anmeldung.md).
 
 ## Testdaten löschen
 

@@ -89,8 +89,9 @@ Nutzer: Mitarbeiter, Azubis und Vorgesetzte. Sprache der Oberfläche: **Deutsch*
   festgelegt werden. Es gibt kein universelles Passwort im Repository.
 - **Optionale Namenssitzung:** Mitarbeiter und Vorgesetzte wählen zum
   Kommentieren, Bewerten und Bearbeiten den eigenen Namen aus einer Liste, ohne
-  Passwort. Admins benötigen eine Passwortanmeldung. Eine Namensauswahl oder
-  Erstellerwahl gewährt keine Admin-Rechte.
+  Passwort. Umsetzung: Ideenboard (`werkstatt_hub_name`). Admins benötigen eine
+  Passwortanmeldung. Eine Namensauswahl oder Erstellerwahl gewährt keine
+  Admin-Rechte.
 - Den Auth-Teil so kapseln, dass später PIN oder Passwort ergänzt werden kann,
   ohne den Rest umzubauen.
 - Nutzer dürfen ausschließlich von einem vollständig angemeldeten Admin erstellt,
@@ -247,16 +248,32 @@ Admin).
   GitHub-Issue-/PR-Vorlagen, Dependabot, Release-Workflow, Wiki-Abgleich,
   Screenshot-Doku und Hinweise zu Drittkomponenten. Das Dashboard rendert die
   Modulübersicht sofort und aktualisiert sie anschließend über die API.
-- **Setup-Vereinfachung (in Arbeit):** `scripts/test-local.sh` baut und startet
-  direkt aus dem lokalen Checkout, `scripts/test-werkstatt-hub.sh` startet eine
-  löschbare Testumgebung aus dem Release und `scripts/install-werkstatt-hub.sh`
+- **0.2.0 – Administration und Ideenboard:** Admin-Anmeldung und
+  Benutzerverwaltung, optionale Namenssitzung, gemeinsame Beitragsbasis mit
+  Signaturen, Audit, Kommentaren und zwei Prioritäten sowie das Ideenboard mit
+  Filtern, Detailseite, Rechten und Versionsprüfung. Migrationen 002 und 003.
+- **Setup-Vereinfachung:** `scripts/test-local.sh` baut und startet direkt aus
+  dem lokalen Checkout, `scripts/test-werkstatt-hub.sh` startet eine löschbare
+  Testumgebung aus dem Release und `scripts/install-werkstatt-hub.sh`
   installiert den systemd-Dienst. Der Standard-Datenordner liegt unter
   `~/werkstatt-hub-data`.
+- **Benutzerverwaltung und Admin-Anmeldung umgesetzt:** Admin-Konto mit
+  einmaligem Startpasswort, Pflicht-Passwortwechsel, PBKDF2-SHA256, signierte
+  Sitzungen mit Ablaufzeit, CSRF-Schutz und geschützte Benutzerverwaltung mit
+  Rollen, Deaktivierung, Löschung und Schutz des letzten aktiven Admins.
+  Migration 002 ergänzt Passwortfelder und die Sitzungstabelle.
+- **Gemeinsame Beitragsbasis und Ideenboard umgesetzt:** unveränderliche
+  Signaturen, Audit-Log, Kommentare, zwei Prioritäten mit fünf
+  Schraubenschlüsseln, starke Abweichung, Filter, Sortierung,
+  Versionsprüfung und vollständige Ideen-Detailseite.
+- **Optionale Namenssitzung umgesetzt:** Mitarbeiter und Vorgesetzte wählen auf
+  dem Ideenboard ihren Namen ohne Passwort. Die Sitzung gilt für Kommentare,
+  Bewertungen und Bearbeitungen, gewährt aber keine Admin-Rechte.
 - **Neuaufbau:** Das frühere Repository wurde auf Wunsch vollständig verworfen.
-  Die oben beschriebenen Fachmodule sind noch **nicht** implementiert; sie werden
-  in der Reihenfolge aus `docs/roadmap.md` neu aufgebaut.
-- Nächster Schritt: **Benutzerverwaltung, Rollen und Admin-Anmeldung**. Danach
-  folgt die gemeinsame Beitragsbasis und das Ideenboard.
+  Die noch offenen Fachmodule (Aufgaben, Werkzeug, Material, Kummerkasten,
+  Wartung) sind **nicht** implementiert; sie werden in der Reihenfolge aus
+  `docs/roadmap.md` neu aufgebaut.
+- Nächster Schritt: **Aufgabenboard und Erinnerungen**.
 
 ## 12. Erweiterbarkeit
 

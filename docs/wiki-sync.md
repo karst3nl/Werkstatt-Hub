@@ -46,6 +46,8 @@ Tabelle in Wiki-Seiten umgeschrieben; der Anker hinter `#` bleibt erhalten.
 | `docs/architektur.md` | `Architektur` |
 | `docs/entwicklung.md` | `Entwicklung` |
 | `docs/betrieb-und-api.md` | `Betrieb-und-API` |
+| `docs/benutzer-und-anmeldung.md` | `Benutzer-und-Anmeldung` |
+| `docs/ideenboard.md` | `Ideenboard` |
 | `docs/einfacher-start.md` | `Direktstart` |
 | `docs/lokal-testen.md` | `Lokaler-Test` |
 | `docs/raspberry-pi.md` | `Raspberry-Pi` |

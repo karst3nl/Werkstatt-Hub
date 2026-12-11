@@ -10,7 +10,14 @@ gestartet wird und welche Struktur das Repository hat. Hier stehen die Details.
 | [Architektur](architektur.md) | Aufbau, Schichten, Datenbank, Migrationen und Frontend |
 | [Entwicklung](entwicklung.md) | Lokales Setup, Tests, Konventionen und neue Module |
 | [Betrieb und HTTP-API](betrieb-und-api.md) | Start, Datenverzeichnis, Endpunkte, Migrationen und systemd |
+| [Benutzer und Anmeldung](benutzer-und-anmeldung.md) | Admin-Login, Passwortwechsel und Benutzerverwaltung |
 | [Roadmap](roadmap.md) | Reihenfolge der Module und Abnahmekriterien |
+
+## Werkstattfunktionen
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Ideenboard](ideenboard.md) | Ideen, Namenssitzung, Status, Prioritäten, Kommentare und Rechte |
 
 ## Installation und Betrieb
 

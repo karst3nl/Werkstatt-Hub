@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestPrepareDataDirCreatesDirectory(t *testing.T) {
@@ -31,6 +32,65 @@ func TestPrepareDataDirRejectsFile(t *testing.T) {
 	}
 	if _, err := PrepareDataDir(path); err == nil {
 		t.Fatal("Datei wurde als Datenverzeichnis akzeptiert")
+	}
+}
+
+func TestSessionTTL(t *testing.T) {
+	t.Setenv(SessionTTLEnvironment, "")
+	if ttl, err := SessionTTL(); err != nil || ttl != 12*time.Hour {
+		t.Fatalf("Standard = %v, %v", ttl, err)
+	}
+	t.Setenv(SessionTTLEnvironment, "2h")
+	if ttl, err := SessionTTL(); err != nil || ttl != 2*time.Hour {
+		t.Fatalf("2h = %v, %v", ttl, err)
+	}
+	for _, value := range []string{"0s", "-1h", "169h", "kaputt"} {
+		t.Setenv(SessionTTLEnvironment, value)
+		if _, err := SessionTTL(); err == nil {
+			t.Fatalf("%q wurde akzeptiert", value)
+		}
+	}
+}
+
+func TestSecureCookies(t *testing.T) {
+	t.Setenv(SecureCookiesEnvironment, "")
+	if SecureCookies() {
+		t.Fatal("Standard muss false sein")
+	}
+	for _, value := range []string{"1", "true", "TRUE", "yes"} {
+		t.Setenv(SecureCookiesEnvironment, value)
+		if !SecureCookies() {
+			t.Fatalf("%q wurde nicht als true erkannt", value)
+		}
+	}
+	t.Setenv(SecureCookiesEnvironment, "false")
+	if SecureCookies() {
+		t.Fatal("false wurde als true erkannt")
+	}
+}
+
+func TestPriorityScaleFromEnv(t *testing.T) {
+	t.Setenv(PriorityMinEnvironment, "")
+	t.Setenv(PriorityMaxEnvironment, "")
+	scale, err := PriorityScaleFromEnv()
+	if err != nil || scale != (PriorityScale{Min: 1, Max: 5}) {
+		t.Fatalf("Standard = %+v, %v", scale, err)
+	}
+	t.Setenv(PriorityMinEnvironment, "2")
+	t.Setenv(PriorityMaxEnvironment, "10")
+	scale, err = PriorityScaleFromEnv()
+	if err != nil || scale != (PriorityScale{Min: 2, Max: 10}) {
+		t.Fatalf("2..10 = %+v, %v", scale, err)
+	}
+	if scale.StrongDeviation() != 5 {
+		t.Fatalf("Starke Abweichung = %d, erwartet 5", scale.StrongDeviation())
+	}
+	for _, values := range [][2]string{{"0", "5"}, {"5", "5"}, {"1", "101"}, {"x", "5"}} {
+		t.Setenv(PriorityMinEnvironment, values[0])
+		t.Setenv(PriorityMaxEnvironment, values[1])
+		if _, err = PriorityScaleFromEnv(); err == nil {
+			t.Fatalf("Skala %v wurde akzeptiert", values)
+		}
 	}
 }
 

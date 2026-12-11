@@ -6,27 +6,51 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
 
 ## [Unreleased]
 
+### Geplant
+
+- Aufgabenboard mit Erinnerungen und Abnahme
+- Werkzeugbestand, Verbrauchsmaterialien, Kummerkasten und Werkstattwartung
+- Weitere Fachmodule gemäß [Roadmap](docs/roadmap.md)
+
+## [0.2.0] – 2026-12-11
+
 ### Geändert
 
 - Standard-Datenverzeichnis ist jetzt `~/werkstatt-hub-data` statt eines
   relativen Pfads neben dem Checkout.
 - README und Direktstart führen zuerst den Ein-Befehl-Teststart und die
   Pi-Installation; die Quellcode-Variante folgt danach.
+- Taskleiste zeigt den aktuellen Ort als Breadcrumb-Pfad. Redundante
+  Seitenbeschreibungen im Dashboard- und Admin-Inhalt entfallen.
 
 ### Hinzugefügt
 
+- **Benutzerverwaltung und Admin-Anmeldung:** Admin-Konto mit einmaligem
+  Startpasswort, Pflicht-Passwortwechsel, PBKDF2-SHA256, Sitzungen mit
+  Ablaufzeit, CSRF-Schutz und geschützte Benutzerverwaltung mit Rollen,
+  Deaktivierung, Löschung und Schutz des letzten aktiven Admins.
+- **Gemeinsame Beitragsbasis und Ideenboard:** optionale Namenssitzung für
+  Mitarbeiter und Vorgesetzte, unveränderliche Signaturen, Audit-Log,
+  Kommentare, zwei Prioritäten mit fünf Schraubenschlüsseln, starke
+  Abweichung, Filter, Sortierung und Versionsprüfung.
+- Ideen können mit ausdrücklich gewähltem Ersteller ohne Sitzung angelegt
+  werden. Statusänderungen bleiben Vorgesetzten und Admins vorbehalten;
+  Mitarbeiter bearbeiten eigene Ideen und setzen die Mitarbeiter-Priorität.
+- Admin-Oberfläche unter `/admin` mit Login, Passwortwechsel, Benutzerliste,
+  Anlage, Bearbeitung und Löschung.
+- Migration 002 mit Passwortfeldern, Sitzungstabelle und
+  case-insensitiver Namenseindeutigkeit.
+- Migration 003 mit Ideen, Kommentaren und Sitzungsart für Admin- und
+  Namenssitzungen.
+- Tests für Passwort-Hashing, Bootstrap, Benutzerregeln, Sitzungsablauf,
+  Migration, Login, CSRF, Admin-API, Ideenrechte, Prioritäten, Kommentare,
+  Filter und Versionskonflikte.
 - `scripts/test-werkstatt-hub.sh` lädt das aktuelle Release und startet eine
   löschbare Testumgebung.
 - `scripts/install-werkstatt-hub.sh` installiert Werkstatt-Hub als
   systemd-Dienst inklusive Dienstbenutzer, Datenordner und Healthcheck.
 - [Lokaler Test ohne GitHub](docs/lokal-testen.md) mit Schritt-für-Schritt-
   Anleitung, `--reset`, `--offline` und eigenem Datenordner.
-
-### Geplant
-
-- Benutzerverwaltung, Rollen und Admin-Anmeldung
-- Gemeinsame Beitragsbasis mit Signaturen, Audit, Kommentaren und Prioritäten
-- Fachmodule gemäß [Roadmap](docs/roadmap.md)
 
 ## [0.1.1] – 2026-12-11
 
