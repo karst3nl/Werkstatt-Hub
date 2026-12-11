@@ -19,6 +19,8 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
   löschbare Testumgebung.
 - `scripts/install-werkstatt-hub.sh` installiert Werkstatt-Hub als
   systemd-Dienst inklusive Dienstbenutzer, Datenordner und Healthcheck.
+- [Lokaler Test ohne GitHub](docs/lokal-testen.md) mit Schritt-für-Schritt-
+  Anleitung, `--reset`, `--offline` und eigenem Datenordner.
 
 ### Geplant
 

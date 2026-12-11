@@ -23,6 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts
 
 | Ziel | Anleitung |
 | --- | --- |
+| Lokaler Test ohne GitHub | [Lokaler Test](Lokaler-Test) |
 | Lokal starten | [Direktstart](Direktstart) |
 | Dauerbetrieb auf dem Raspberry Pi | [Raspberry Pi und systemd](Raspberry-Pi) |
 | API und Datenverzeichnis | [Betrieb und API](Betrieb-und-API) |

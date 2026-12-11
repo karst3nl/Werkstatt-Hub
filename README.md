@@ -73,7 +73,23 @@ Weitere Hinweise und Aufnahmedaten: [Screenshots](docs/screenshots.md).
 
 ## Schnellstart
 
-### Sofort ausprobieren
+### Lokaler Test ohne GitHub
+
+Wenn der Projektordner bereits lokal liegt, reicht ein Befehl:
+
+```sh
+cd /home/karsten/coding/werkstatt-hub
+./scripts/test-local.sh
+```
+
+Das Skript baut die Anwendung lokal, legt einen löschbaren Test-Datenordner
+unter `${TMPDIR:-/tmp}/werkstatt-hub-test` an und startet den Server auf
+**http://127.0.0.1:8080**. Es wird kein GitHub-Release und kein systemd
+benötigt.
+
+→ [Lokaler Test ohne GitHub](docs/lokal-testen.md)
+
+### Sofort ausprobieren (Release)
 
 Ein Befehl lädt das aktuelle Release und startet eine löschbare Testumgebung:
 
@@ -112,7 +128,7 @@ die App unter `http://<IP-des-Pi>:8080` erreichbar.
 
 → [Raspberry Pi und systemd](docs/raspberry-pi.md)
 
-### Aus dem Quellcode
+### Manuell aus dem Quellcode
 
 Voraussetzung: **Go 1.26 oder neuer**. Für das erstmalige Laden der
 Abhängigkeiten wird Internet benötigt. Die fertige Anwendung läuft offline.

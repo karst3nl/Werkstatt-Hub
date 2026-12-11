@@ -2,6 +2,9 @@
 
 Zum Ausprobieren, Entwickeln oder für einen kleinen Rechner ohne festen Dienst.
 
+Für den komplett lokalen Weg aus dem Projektordner ohne GitHub-Release:
+[Lokaler Test ohne GitHub](lokal-testen.md).
+
 ## Ein Befehl
 
 Für Linux und Raspberry Pi mit `curl`:

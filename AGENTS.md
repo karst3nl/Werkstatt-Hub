@@ -247,10 +247,11 @@ Admin).
   GitHub-Issue-/PR-Vorlagen, Dependabot, Release-Workflow, Wiki-Abgleich,
   Screenshot-Doku und Hinweise zu Drittkomponenten. Das Dashboard rendert die
   Modulübersicht sofort und aktualisiert sie anschließend über die API.
-- **Setup-Vereinfachung (in Arbeit):** `scripts/test-werkstatt-hub.sh` startet
-  eine löschbare Testumgebung direkt aus dem Release;
-  `scripts/install-werkstatt-hub.sh` installiert den systemd-Dienst. Der
-  Standard-Datenordner liegt unter `~/werkstatt-hub-data`.
+- **Setup-Vereinfachung (in Arbeit):** `scripts/test-local.sh` baut und startet
+  direkt aus dem lokalen Checkout, `scripts/test-werkstatt-hub.sh` startet eine
+  löschbare Testumgebung aus dem Release und `scripts/install-werkstatt-hub.sh`
+  installiert den systemd-Dienst. Der Standard-Datenordner liegt unter
+  `~/werkstatt-hub-data`.
 - **Neuaufbau:** Das frühere Repository wurde auf Wunsch vollständig verworfen.
   Die oben beschriebenen Fachmodule sind noch **nicht** implementiert; sie werden
   in der Reihenfolge aus `docs/roadmap.md` neu aufgebaut.

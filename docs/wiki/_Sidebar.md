@@ -1,6 +1,7 @@
 ## Werkstatt-Hub
 
 - [Home](Home)
+- [Lokaler Test](Lokaler-Test)
 - [Direktstart](Direktstart)
 - [Raspberry Pi](Raspberry-Pi)
 - [Screenshots](Screenshots)

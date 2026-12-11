@@ -16,6 +16,7 @@ gestartet wird und welche Struktur das Repository hat. Hier stehen die Details.
 
 | Dokument | Inhalt |
 | --- | --- |
+| [Lokaler Test ohne GitHub](lokal-testen.md) | Schritt für Schritt aus dem lokalen Projektordner |
 | [Direktstart](einfacher-start.md) | Lokal starten, Testdatenordner und eigener Datenordner |
 | [Raspberry Pi und systemd](raspberry-pi.md) | ARM64-Build, Installation, Dienst, Logs und Sicherung |
 | [Screenshots](screenshots.md) | Aufnahmedaten und Reproduktion |
