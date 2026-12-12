@@ -22,9 +22,10 @@ Die fachlichen Details stehen in [AGENTS.md](../AGENTS.md).
 - ✅ PBKDF2-SHA256 mit Salt und 600.000 Runden
 - ✅ Sitzungen mit Ablaufzeit und Widerruf bei Passwort- oder Rollenwechsel
 - ✅ Benutzerverwaltung nur durch vollständig angemeldete Admins
+- ✅ Mitarbeiterarten Azubi, Geselle und Büro (Büro = Vorgesetzter)
 - ✅ Löschen erhält historische Datensätze
 - ✅ letzter aktiver Admin und eigenes Konto sind geschützt
-- ⏳ optionale Namenssitzung für Mitarbeiter/Vorgesetzte (folgt mit Schritt 2)
+- ✅ optionale Namenssitzung für Mitarbeiter/Vorgesetzte
 
 **Abnahme:** Admin kann sich anmelden, Passwort wechseln, Nutzer anlegen und
 deaktivieren; geschützte Routen weisen fehlende Rechte ab. ✅
@@ -56,15 +57,18 @@ auditiert werden; veraltete Formulare werden abgewiesen. ✅
 
 Bedienung: [Ideenboard](ideenboard.md).
 
-## 4. Aufgabenboard – als Nächstes
+## 4. Aufgabenboard – erledigt
 
-- Kanban: Offen, In Arbeit, Zur Kontrolle, Erledigt
-- Fälligkeit und Erinnerungen auf dem Dashboard
-- Zuweisung durch Vorgesetzte/Admins
-- Abnahme durch Vorgesetzte/Admins
-- persönliche Ansicht „Meine Aufgaben“
+- ✅ Kanban: Offen, In Arbeit, Zur Kontrolle, Erledigt
+- ✅ Fälligkeit und Erinnerungen auf dem Dashboard
+- ✅ Zuweisung durch Vorgesetzte/Admins
+- ✅ Abnahme durch Vorgesetzte/Admins
+- ✅ persönliche Ansicht „Meine Aufgaben“
+- ✅ beide Prioritäten, Kommentare, Audit und Versionsprüfung
 
-## 5. Werkzeugbestand
+Bedienung: [Aufgabenboard](aufgabenboard.md).
+
+## 5. Werkzeugbestand – als Nächstes
 
 - Werkzeug mit Kategorie, Standort und Zustand
 - signierte Zustandsmeldungen

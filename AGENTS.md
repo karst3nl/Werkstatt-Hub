@@ -57,6 +57,11 @@ Nutzer: Mitarbeiter, Azubis und Vorgesetzte. Sprache der Oberfläche: **Deutsch*
 ## 4. Rollen und Anmeldung
 
 - Rollen: **Mitarbeiter** (inkl. Azubis), **Vorgesetzter**, **Admin**.
+- **Mitarbeiterarten:** Jeder Benutzer trägt zusätzlich die Art **Azubi**,
+  **Geselle** oder **Büro**. Büro-Mitarbeiter entsprechen der Rolle
+  Vorgesetzter und entscheiden über Prioritäten und Aufgaben. Vorgesetzte und
+  Admins sind immer Büro; Mitarbeiter sind Azubi oder Geselle. Die Art wird in
+  der Benutzerverwaltung angezeigt und gepflegt.
 - **Startseite ohne Anmeldung:** Die App öffnet direkt das Dashboard.
   Ideenboard, Aufgabenboard, Werkzeugbestand, Zustandsmeldungen,
   Anschaffungswünsche, deren Detailansichten und Kommentare sind im
@@ -272,10 +277,19 @@ Admin).
   dem Ideenboard ihren Namen ohne Passwort. Die Sitzung gilt für Kommentare,
   Bewertungen und Bearbeitungen, gewährt aber keine Admin-Rechte.
 - **Neuaufbau:** Das frühere Repository wurde auf Wunsch vollständig verworfen.
-  Die noch offenen Fachmodule (Aufgaben, Werkzeug, Material, Kummerkasten,
-  Wartung) sind **nicht** implementiert; sie werden in der Reihenfolge aus
+  Die noch offenen Fachmodule (Werkzeug, Material, Kummerkasten, Wartung) sind
+  **nicht** implementiert; sie werden in der Reihenfolge aus
   `docs/roadmap.md` neu aufgebaut.
-- Nächster Schritt: **Aufgabenboard und Erinnerungen**.
+- **Mitarbeiterarten umgesetzt:** Migration 004 ergänzt `employee_type` mit
+  Azubi, Geselle und Büro. Die Benutzerverwaltung zeigt und pflegt die Art;
+  bestehende Vorgesetzte/Admins wurden zu Büro, Mitarbeiter zu Geselle.
+- **Aufgabenboard umgesetzt:** Migration 005 legt Aufgaben mit Zuweisung,
+  Fälligkeit, beiden Prioritäten, Kanban-Status, signierter Abnahme und
+  Versionsprüfung an. Vorgesetzte/Admins erstellen und übernehmen; Mitarbeiter
+  bearbeiten ihre eigenen Aufgaben. Dashboard und Aufgabenboard zeigen
+  überfällige, heute und bald fällige Aufgaben. Kommentare und Audit sind
+  angebunden.
+- Nächster Schritt: **Werkzeugbestand**.
 
 ## 12. Erweiterbarkeit
 

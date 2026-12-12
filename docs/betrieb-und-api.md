@@ -32,6 +32,8 @@ kopieren.
 | `WERKSTATT_HUB_SECURE_COOKIES` | `false` | `Secure`-Flag für HTTPS |
 | `WERKSTATT_HUB_PRIORITY_MIN` | `1` | Kleinste Prioritätsstufe |
 | `WERKSTATT_HUB_PRIORITY_MAX` | `5` | Größte Prioritätsstufe |
+| `WERKSTATT_HUB_TIMEZONE` | `Europe/Berlin` | Werkstatt-Zeitzone für Fälligkeiten |
+| `WERKSTATT_HUB_REMINDER_DAYS` | `3` | Vorlauf für bald fällige Aufgaben (1–30) |
 
 Das Admin-Sitzungscookie heißt `werkstatt_hub_admin`. Für die optionale
 Namenssitzung auf dem Ideenboard gibt es zusätzlich `werkstatt_hub_name`.
@@ -72,7 +74,7 @@ Unavailable`.
 {
   "status": "ok",
   "version": "development",
-  "schema": 3,
+  "schema": 5,
   "checked_at": "2026-12-11T19:00:00Z"
 }
 ```
@@ -85,7 +87,7 @@ Liefert Modulübersicht, nächsten Schritt und Systemstatus.
 {
   "app": "Werkstatt-Hub",
   "version": "development",
-  "next_step": "Aufgabenboard und Erinnerungen",
+  "next_step": "Werkzeugbestand und Verbrauchsmaterial",
   "modules": [
     {
       "id": "ideas",
@@ -96,7 +98,7 @@ Liefert Modulübersicht, nächsten Schritt und Systemstatus.
   ],
   "system": {
     "version": "development",
-    "schema": 3,
+    "schema": 5,
     "database": "/pfad/werkstatt-hub.sqlite",
     "started_at": "2026-12-11T19:00:00Z",
     "uptime_seconds": 12,
@@ -104,6 +106,10 @@ Liefert Modulübersicht, nächsten Schritt und Systemstatus.
   }
 }
 ```
+
+Zusätzlich enthält die Antwort `stats` mit Benutzer-, Ideen- und Aufgabenzahl
+sowie `recent_ideas` mit den drei zuletzt geänderten Ideen und
+`upcoming_tasks` mit den nächsten offenen Aufgaben für das Dashboard.
 
 ## Namenssitzung und Ideen
 
@@ -122,8 +128,9 @@ Liefert Modulübersicht, nächsten Schritt und Systemstatus.
 | `POST` | `/api/ideas/{id}/comments` | Kommentar anlegen |
 
 `POST /api/ideas` benötigt keine Sitzung; der Ersteller wird im Body als
-`author_id` gewählt. Alle anderen schreibenden Ideen-Anfragen benötigen eine
-Admin- oder Namenssitzung und das passende CSRF-Token.
+`author_id` gewählt. Optional kann `employee_priority` direkt mitgegeben werden.
+Alle anderen schreibenden Ideen-Anfragen benötigen eine Admin- oder
+Namenssitzung und das passende CSRF-Token.
 
 Unterstützte Filter: `category`, `status`, `employee_priority`,
 `supervisor_priority` (jeweils auch `none`), `deviation=1` und `sort`
@@ -131,6 +138,35 @@ Unterstützte Filter: `category`, `status`, `employee_priority`,
 
 Fehlercodes der Ideen-API sind `invalid`, `invalid_id`, `not_found`,
 `unauthorized`, `forbidden`, `csrf` und `version_conflict`.
+
+## Aufgaben
+
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| `GET` | `/api/tasks` | Aufgabenliste, optional `?mine=1` |
+| `POST` | `/api/tasks` | Aufgabe mit gewähltem Ersteller anlegen |
+| `GET` | `/api/tasks/{id}` | Detail, Kommentare und eigene Rechte |
+| `PUT` | `/api/tasks/{id}` | Titel, Beschreibung, Fälligkeit und Zuweisung ändern |
+| `PUT` | `/api/tasks/{id}/status` | Kanban-Status setzen oder abnehmen |
+| `PUT` | `/api/tasks/{id}/employee-priority` | Mitarbeiter-Priorität setzen |
+| `PUT` | `/api/tasks/{id}/supervisor-priority` | Vorgesetzten-Priorität setzen |
+| `POST` | `/api/tasks/{id}/comments` | Kommentar anlegen |
+
+`POST /api/tasks` benötigt eine aktive Vorgesetzten- oder Admin-Sitzung. Im
+Body stehen `title`, `description`, `assignee_id`, `creator_id`, `due_date`
+(`YYYY-MM-DD`) und optional `supervisor_priority`. Der gewählte Ersteller muss
+ein aktiver Vorgesetzter oder Admin sein; zugewiesen wird an einen aktiven
+Mitarbeiter. Alle schreibenden Anfragen benötigen das CSRF-Token der Sitzung
+und bei Änderungen die aktuelle `version`.
+
+Statuswerte sind `offen`, `in_arbeit`, `zur_kontrolle` und `erledigt`.
+`erledigt` ist nur aus `zur_kontrolle` durch eine Vorgesetzten- oder
+Admin-Sitzung möglich und speichert Abnahme-Name und -Zeitpunkt. Jede
+Statusänderung wird auditiert.
+
+Fehlercodes der Aufgaben-API sind `invalid`, `invalid_id`, `not_found`,
+`unauthorized`, `forbidden`, `csrf`, `version_conflict`, `task_completed` und
+`invalid_status`.
 
 ## Admin-API
 
@@ -180,11 +216,13 @@ Vor dem ersten Passwortwechsel antworten geschützte Routen mit `403` und
 | `/css/app.css` | Gemeinsame Gestaltung |
 | `/css/admin.css` | Administrative Gestaltung |
 | `/css/ideas.css` | Ideenboard-Gestaltung |
+| `/css/select-menu.css` | Eigene App-Auswahlfelder |
 | `/js/app.js` | Dashboard-Logik |
 | `/js/admin.js` | Admin-Logik |
 | `/js/ideas.js`, `/js/idea.js` | Ideenboard-Logik |
 | `/js/name-session.js` | Optionale Namenssitzung |
 | `/js/priorities.js` | Prioritätsanzeige |
+| `/js/select-menu.js` | Eigene App-Auswahlfelder |
 | `/favicon.svg` | Lokales Icon |
 
 Unbekannte Pfade liefern `404` mit der eigenen Fehlerseite. Alle JSON-Antworten

@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/select-menu.css">
 </head>
 <body class="admin-body">
   <header class="taskbar">
@@ -21,13 +22,16 @@
         <small>Lokal im Werkstattnetz</small>
       </span>
     </a>
-    <nav class="breadcrumb" aria-label="Pfad">
-      <a href="/">Start</a>
-      <span class="breadcrumb-sep" aria-hidden="true">/</span>
-      <a id="breadcrumb-admin" href="/admin.html" aria-current="page">Administration</a>
-      <span id="breadcrumb-sep" class="breadcrumb-sep" aria-hidden="true" hidden>/</span>
-      <span id="breadcrumb-current" aria-current="page" hidden></span>
+    <nav class="taskbar-nav" aria-label="Hauptnavigation">
+      <a href="/">Dashboard</a>
+      <a href="/ideas.html">Ideen</a>
+      <a href="/tasks.html">Aufgaben</a>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Werkzeug</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Material</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Kummerkasten</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Wartung</span>
     </nav>
+    <a class="taskbar-action is-active" href="/admin.html" aria-current="page">Admin</a>
     <div id="admin-status" class="system-pill" role="status" aria-live="polite">
       <span class="dot" aria-hidden="true"></span>
       <span id="admin-status-text">Nicht angemeldet</span>
@@ -88,9 +92,13 @@
             <label for="create-role">Rolle</label>
             <select id="create-role" name="role">
               <option value="mitarbeiter">Mitarbeiter</option>
-              <option value="vorgesetzter">Vorgesetzter</option>
+              <option value="vorgesetzter">Vorgesetzter (Büro)</option>
               <option value="admin">Admin</option>
             </select>
+          </div>
+          <div class="field">
+            <label for="create-type">Art</label>
+            <select id="create-type" name="employee_type"></select>
           </div>
           <div id="create-password-wrap" class="field field-wide" hidden>
             <label for="create-password">Temporäres Passwort</label>
@@ -118,6 +126,7 @@
               <tr>
                 <th scope="col">Name</th>
                 <th scope="col">Rolle</th>
+                <th scope="col">Art</th>
                 <th scope="col">Status</th>
                 <th scope="col">Passwort</th>
                 <th scope="col">Letzte Anmeldung</th>
@@ -143,9 +152,11 @@
         <label for="edit-role">Rolle</label>
         <select id="edit-role">
           <option value="mitarbeiter">Mitarbeiter</option>
-          <option value="vorgesetzter">Vorgesetzter</option>
+          <option value="vorgesetzter">Vorgesetzter (Büro)</option>
           <option value="admin">Admin</option>
         </select>
+        <label for="edit-type">Art</label>
+        <select id="edit-type"></select>
         <label class="check-row" for="edit-active">
           <input id="edit-active" type="checkbox"> Aktiv
         </label>
@@ -166,6 +177,7 @@
     </form>
   </dialog>
 
+  <script src="/js/select-menu.js" defer></script>
   <script src="/js/admin.js" defer></script>
 </body>
 </html>

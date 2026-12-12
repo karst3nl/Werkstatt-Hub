@@ -8,6 +8,8 @@ const state = {
   scale: { min: 1, max: 5 },
 };
 
+let createPriorityPicker = null;
+
 const $ = (id) => document.getElementById(id);
 
 async function request(path, options = {}) {
@@ -71,55 +73,29 @@ function statusBadge(idea) {
   return badge;
 }
 
-function priorityFilter(select, scale) {
-  const current = select.value;
-  select.replaceChildren();
-  const all = document.createElement('option');
-  all.value = '';
-  all.textContent = 'Alle';
-  select.append(all);
-  const none = document.createElement('option');
-  none.value = 'none';
-  none.textContent = 'Noch nicht gesetzt';
-  select.append(none);
-  for (let value = scale.min; value <= scale.max; value += 1) {
-    const option = document.createElement('option');
-    option.value = String(value);
-    option.textContent = String(value);
-    select.append(option);
-  }
-  if ([...select.options].some((option) => option.value === current)) {
-    select.value = current;
-  }
-}
-
-function populatePriorityFilters() {
-  priorityFilter($('filter-employee'), state.scale);
-  priorityFilter($('filter-supervisor'), state.scale);
-}
-
 function populateCategories() {
-  const filter = $('filter-category');
-  const current = filter.value;
-  filter.replaceChildren();
-  const all = document.createElement('option');
-  all.value = '';
-  all.textContent = 'Alle';
-  filter.append(all);
-  state.categories.forEach((category) => {
-    const option = document.createElement('option');
-    option.value = category;
-    option.textContent = category;
-    filter.append(option);
-  });
-  if ([...filter.options].some((option) => option.value === current)) filter.value = current;
-
   const list = $('category-list');
   list.replaceChildren();
   state.categories.forEach((category) => {
     const option = document.createElement('option');
     option.value = category;
     list.append(option);
+  });
+}
+
+function initCreatePriorityPicker() {
+  const host = $('create-priority-picker');
+  if (!host) return;
+  if (createPriorityPicker) {
+    createPriorityPicker.setScale(state.scale);
+    return;
+  }
+  createPriorityPicker = window.priorities.picker(host, {
+    scale: state.scale,
+    label: 'Mitarbeiter-Priorität',
+    onChange: (value) => {
+      $('create-priority').value = value == null ? '' : String(value);
+    },
   });
 }
 
@@ -134,7 +110,7 @@ function populateAuthors(users) {
   users.forEach((user) => {
     const option = document.createElement('option');
     option.value = String(user.id);
-    option.textContent = `${user.name} (${user.role_label})`;
+    option.textContent = `${user.name} (${user.employee_type_label || user.role_label})`;
     select.append(option);
   });
   if ([...select.options].some((option) => option.value === current)) select.value = current;
@@ -193,31 +169,20 @@ function renderIdeas() {
   list.replaceChildren();
   state.ideas.forEach((idea) => list.append(ideaCard(idea)));
   $('ideas-empty').hidden = state.ideas.length !== 0;
+  $('ideas-count').textContent = state.ideas.length === 1 ? '1 Idee' : `${state.ideas.length} Ideen`;
   list.setAttribute('aria-busy', 'false');
 }
 
 async function loadIdeas() {
   setError($('ideas-error'), '');
   $('ideas-list').setAttribute('aria-busy', 'true');
-  const params = new URLSearchParams();
-  const category = $('filter-category').value;
-  const status = $('filter-status').value;
-  const employee = $('filter-employee').value;
-  const supervisor = $('filter-supervisor').value;
-  if (category) params.set('category', category);
-  if (status) params.set('status', status);
-  if (employee) params.set('employee_priority', employee);
-  if (supervisor) params.set('supervisor_priority', supervisor);
-  if ($('filter-deviation').checked) params.set('deviation', '1');
-  params.set('sort', $('filter-sort').value || 'updated');
-
   try {
-    const data = await request(`/api/ideas?${params.toString()}`);
+    const data = await request('/api/ideas');
     state.ideas = Array.isArray(data.ideas) ? data.ideas : [];
     state.categories = Array.isArray(data.categories) ? data.categories : [];
     state.scale = data.priority_scale || state.scale;
-    populatePriorityFilters();
     populateCategories();
+    initCreatePriorityPicker();
     renderIdeas();
   } catch (error) {
     $('ideas-list').setAttribute('aria-busy', 'false');
@@ -242,6 +207,7 @@ $('create-idea-form').addEventListener('submit', async (event) => {
   }
   button.disabled = true;
   setError($('create-error'), '');
+  const priority = $('create-priority').value;
   try {
     const data = await request('/api/ideas', {
       method: 'POST',
@@ -250,6 +216,7 @@ $('create-idea-form').addEventListener('submit', async (event) => {
         description: $('create-description').value.trim(),
         category: $('create-category').value.trim(),
         author_id: authorID,
+        employee_priority: priority === '' ? null : Number(priority),
       }),
     });
     window.location.href = `/idea.html?id=${data.idea.id}`;
@@ -260,16 +227,6 @@ $('create-idea-form').addEventListener('submit', async (event) => {
   }
 });
 
-$('filter-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  loadIdeas();
-});
-
-$('reset-filters').addEventListener('click', () => {
-  $('filter-form').reset();
-  loadIdeas();
-});
-
 document.addEventListener('actor-changed', (event) => {
   state.actor = event.detail || null;
   const users = window.nameSession?.users || [];
@@ -278,7 +235,7 @@ document.addEventListener('actor-changed', (event) => {
   const scale = event.detail?.priority_scale;
   if (scale) {
     state.scale = scale;
-    populatePriorityFilters();
+    initCreatePriorityPicker();
   }
 });
 

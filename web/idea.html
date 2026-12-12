@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/admin.css">
   <link rel="stylesheet" href="/css/ideas.css">
+  <link rel="stylesheet" href="/css/select-menu.css">
 </head>
 <body>
   <header class="taskbar">
@@ -22,12 +23,14 @@
         <small>Lokal im Werkstattnetz</small>
       </span>
     </a>
-    <nav class="breadcrumb" aria-label="Pfad">
-      <a href="/">Start</a>
-      <span class="breadcrumb-sep" aria-hidden="true">/</span>
-      <a href="/ideas.html">Ideenboard</a>
-      <span class="breadcrumb-sep" aria-hidden="true">/</span>
-      <span id="breadcrumb-current" class="breadcrumb-current" aria-current="page">Idee</span>
+    <nav class="taskbar-nav" aria-label="Hauptnavigation">
+      <a href="/">Dashboard</a>
+      <a href="/ideas.html" aria-current="page">Ideen</a>
+      <a href="/tasks.html">Aufgaben</a>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Werkzeug</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Material</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Kummerkasten</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Wartung</span>
     </nav>
     <a class="taskbar-action" href="/admin.html">Admin</a>
     <div class="system-pill is-ok" role="status" aria-live="polite">
@@ -85,16 +88,16 @@
       <h2 id="priority-title">Prioritäten</h2>
       <div class="priority-editor">
         <div id="employee-priority-row" class="priority-editor-row">
-          <label for="employee-priority-select">Mitarbeiter-Priorität</label>
+          <span class="priority-label">Mitarbeiter-Priorität</span>
           <div class="priority-controls">
-            <select id="employee-priority-select"></select>
+            <div id="employee-priority-picker" class="priority-picker-host"></div>
             <button id="save-employee-priority" class="button small" type="button">Speichern</button>
           </div>
         </div>
         <div id="supervisor-priority-row" class="priority-editor-row">
-          <label for="supervisor-priority-select">Vorgesetzten-Priorität</label>
+          <span class="priority-label">Vorgesetzten-Priorität</span>
           <div class="priority-controls">
-            <select id="supervisor-priority-select"></select>
+            <div id="supervisor-priority-picker" class="priority-picker-host"></div>
             <button id="save-supervisor-priority" class="button small" type="button">Speichern</button>
           </div>
         </div>
@@ -120,6 +123,7 @@
 
   <script src="/js/priorities.js" defer></script>
   <script src="/js/name-session.js" defer></script>
+  <script src="/js/select-menu.js" defer></script>
   <script src="/js/idea.js" defer></script>
 </body>
 </html>

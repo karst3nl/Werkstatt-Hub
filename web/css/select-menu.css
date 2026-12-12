@@ -1,0 +1,231 @@
+/*
+ * Werkstatt-Hub Select – Styling für das erweiterte native <select> und die eigene Listbox.
+ *
+ * Progressive Enhancement: Diese Datei wirkt nur, wenn select-menu.js das
+ * Select erfolgreich erweitert hat (.app-select-enhanced). Ohne JavaScript
+ * bleibt das native Select vollständig funktionsfähig.
+ *
+ * Empfehlung: nach den Seiten-CSS einbinden, damit die Chevron-Regeln
+ * (mit !important für die Hintergrundgrafik) sicher greifen. Flächen, Linien,
+ * Textfarben und Radien der geschlossenen Controls kommen aus dem jeweiligen
+ * Seiten-CSS; hier werden nur Chevron, Kursor und der Offen-/Fokuszustand
+ * ergänzt.
+ */
+
+:root {
+  --app-select-menu-z: 2147483000;
+  --app-select-option-active-bg: var(--accent-soft, #fff0e3);
+  --app-select-option-active-text: var(--accent-strong, #8f3805);
+  --app-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%235c5c56' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --app-select-chevron-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 10l4-4 4 4' stroke='%23a84308' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --app-select-chevron-disabled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23777770' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------- Geschlossenes Control */
+
+select.app-select-enhanced {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  /* Die Grafik muss auch stärkere Seitenregeln für Selects überstimmen. */
+  background-image: var(--app-select-chevron) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 16px 16px !important;
+  padding-right: 34px !important;
+}
+
+select.app-select-enhanced::-ms-expand {
+  display: none;
+}
+
+select.app-select-enhanced:disabled {
+  cursor: not-allowed;
+  background-image: var(--app-select-chevron-disabled) !important;
+}
+
+select.app-select-enhanced:focus-visible {
+  outline: 3px solid var(--accent, #a84308);
+  outline-offset: 2px;
+}
+
+select.app-select-enhanced.app-select-open {
+  border-color: var(--accent, #a84308) !important;
+  box-shadow: var(--focus-ring, 0 0 0 3px rgba(168, 67, 8, .18));
+  background-image: var(--app-select-chevron-up) !important;
+}
+
+/* ------------------------------------------------------------------- Listbox */
+
+.app-select-menu {
+  position: fixed;
+  z-index: var(--app-select-menu-z, 2147483000);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 5px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface, #ffffff);
+  color: var(--text, #20201e);
+  border: 1px solid var(--line, #d2d2cb);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 18px 44px rgba(25, 25, 20, .18), 0 2px 6px rgba(25, 25, 20, .08);
+  font: 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+  scrollbar-gutter: stable;
+}
+
+/* Popover-API: UA-Defaults zurücksetzen; Sichtbarkeit übernimmt der Browser. */
+.app-select-menu[popover] {
+  inset: auto;
+  margin: 0;
+  width: auto;
+  height: auto;
+  max-height: none;
+  border: 1px solid var(--line, #d2d2cb);
+  background: var(--surface, #ffffff);
+  color: var(--text, #20201e);
+  padding: 5px;
+}
+
+.app-select-menu[popover]:not(:popover-open) {
+  display: none;
+}
+
+.app-select-menu[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-select-menu:popover-open {
+    animation: app-select-menu-in 120ms ease-out;
+  }
+}
+
+@keyframes app-select-menu-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* -------------------------------------------------------------------- Optionen */
+
+.app-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text, #20201e);
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.app-select-option + .app-select-option {
+  margin-top: 1px;
+}
+
+.app-select-option.is-placeholder {
+  color: var(--muted, #5c5c56);
+}
+
+.app-select-option.is-active {
+  background: var(--app-select-option-active-bg, #ffead9);
+  color: var(--app-select-option-active-text, #963b08);
+  outline: 1px solid rgba(168, 67, 8, .35);
+  outline-offset: -1px;
+}
+
+.app-select-option[aria-selected="true"] {
+  background: #fff7ef;
+  color: var(--accent-strong, #8f3805);
+  font-weight: 700;
+}
+
+.app-select-option[aria-selected="true"]::after {
+  content: "✓";
+  margin-left: auto;
+  flex: none;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.app-select-option[aria-selected="true"].is-active {
+  background: var(--accent, #a84308);
+  color: #ffffff;
+  outline-color: var(--accent, #a84308);
+}
+
+.app-select-option[aria-disabled="true"] {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.app-select-option[aria-disabled="true"].is-active {
+  background: var(--surface-soft, #eeeee9);
+  color: var(--muted, #5c5c56);
+  outline-color: transparent;
+}
+
+/* ---------------------------------------------------------------- Optgroups */
+
+.app-select-group {
+  padding: 2px 0;
+}
+
+.app-select-group + .app-select-group {
+  margin-top: 3px;
+  border-top: 1px solid var(--line, #d2d2cb);
+  padding-top: 5px;
+}
+
+.app-select-group-label {
+  position: sticky;
+  top: -5px;
+  z-index: 1;
+  margin: 0 0 2px;
+  padding: 6px 11px 4px;
+  background: var(--surface, #ffffff);
+  color: var(--muted, #5c5c56);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.app-select-group .app-select-option {
+  padding-left: 15px;
+}
+
+/* ------------------------------------------------------------------ Leerzustand */
+
+.app-select-empty {
+  padding: 12px 11px;
+  color: var(--muted, #5c5c56);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------- Barrierefreiheit */
+
+@media (forced-colors: active) {
+  .app-select-menu {
+    border: 2px solid CanvasText;
+  }
+
+  .app-select-option[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .app-select-option.is-active {
+    outline: 2px solid Highlight;
+  }
+}

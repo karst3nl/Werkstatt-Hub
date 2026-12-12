@@ -48,8 +48,8 @@ func (s *Store) EnsureAdminBootstrap(ctx context.Context) ([]BootstrapCredential
 		}
 		now := s.timestamp()
 		result, execErr := tx.ExecContext(ctx, `INSERT INTO users(
-                name, role, active, deleted, created_at, updated_at)
-            VALUES('Admin', 'admin', 1, 0, ?, ?)`, now, now)
+                name, role, employee_type, active, deleted, created_at, updated_at)
+            VALUES('Admin', 'admin', 'buero', 1, 0, ?, ?)`, now, now)
 		if execErr != nil {
 			return nil, execErr
 		}
@@ -104,7 +104,7 @@ func (s *Store) EnsureAdminBootstrap(ctx context.Context) ([]BootstrapCredential
 			return nil, err
 		}
 		if err = s.insertAudit(ctx, tx, current.id, "user.bootstrap", "user", current.id,
-			map[string]any{"name": current.name, "role": RoleAdmin}); err != nil {
+			map[string]any{"name": current.name, "role": RoleAdmin, "employee_type": EmployeeTypeBuero}); err != nil {
 			return nil, err
 		}
 		credentials = append(credentials, BootstrapCredential{Name: current.name, Password: password})

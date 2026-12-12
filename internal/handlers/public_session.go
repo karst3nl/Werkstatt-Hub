@@ -22,10 +22,12 @@ type actorResponse struct {
 }
 
 type selectUserResponse struct {
-	ID        int64  `json:"id"`
-	Name      string `json:"name"`
-	Role      string `json:"role"`
-	RoleLabel string `json:"role_label"`
+	ID                int64  `json:"id"`
+	Name              string `json:"name"`
+	Role              string `json:"role"`
+	RoleLabel         string `json:"role_label"`
+	EmployeeType      string `json:"employee_type"`
+	EmployeeTypeLabel string `json:"employee_type_label"`
 }
 
 type nameSessionRequest struct {
@@ -68,6 +70,7 @@ func (h *Handler) publicUsers(w http.ResponseWriter, r *http.Request) {
 	for _, user := range users {
 		response = append(response, selectUserResponse{
 			ID: user.ID, Name: user.Name, Role: string(user.Role), RoleLabel: user.Role.Label(),
+			EmployeeType: string(user.EmployeeType), EmployeeTypeLabel: user.EmployeeType.Label(),
 		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"users": response})

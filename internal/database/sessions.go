@@ -59,15 +59,15 @@ func (s *Store) SessionByToken(ctx context.Context, token string) (Session, erro
 	}
 	var session Session
 	var expires string
-	var role string
+	var role, employeeType string
 	var active, deleted, hasPassword, mustChange int64
 	err := s.db.QueryRowContext(ctx, `SELECT s.id, s.kind, s.csrf_token, s.expires_at,
-            u.id, u.name, u.role, u.active, u.deleted, u.password_hash <> '',
+            u.id, u.name, u.role, u.employee_type, u.active, u.deleted, u.password_hash <> '',
             u.must_change_password, u.last_login_at, u.created_at, u.updated_at
         FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = ?`, auth.HashToken(token)).Scan(
 		&session.ID, &session.Kind, &session.CSRF, &expires,
-		&session.User.ID, &session.User.Name, &role, &active, &deleted, &hasPassword,
+		&session.User.ID, &session.User.Name, &role, &employeeType, &active, &deleted, &hasPassword,
 		&mustChange, &session.User.LastLoginAt, &session.User.CreatedAt, &session.User.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Session{}, ErrNotFound
@@ -77,6 +77,8 @@ func (s *Store) SessionByToken(ctx context.Context, token string) (Session, erro
 	}
 	session.User.Role = Role(role)
 	session.User.RoleLabel = session.User.Role.Label()
+	session.User.EmployeeType = EmployeeType(employeeType)
+	session.User.EmployeeTypeLabel = session.User.EmployeeType.Label()
 	session.User.Active = active == 1
 	session.User.Deleted = deleted == 1
 	session.User.HasPassword = hasPassword == 1

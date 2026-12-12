@@ -243,6 +243,47 @@ func TestAdminUserCRUDAndCSRF(t *testing.T) {
 	}
 }
 
+func TestEmployeeTypeAPI(t *testing.T) {
+	app := newAuthTestApp(t)
+	cookie, csrf := app.unlockAdmin(t)
+
+	body := `{"name":"Azubi","role":"mitarbeiter","employee_type":"azubi","password":""}`
+	recorder := app.request(t, http.MethodPost, "/api/admin/users", body, cookie, csrf)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("Azubi anlegen = %d: %s", recorder.Code, recorder.Body.String())
+	}
+	user := decodeUser(t, recorder)
+	if user.EmployeeType != "azubi" || user.EmployeeTypeLabel != "Azubi" {
+		t.Fatalf("unerwartete Art: %+v", user)
+	}
+
+	update := fmt.Sprintf(`{"name":"Azubi","role":"mitarbeiter","employee_type":"geselle","active":true,"password":""}`)
+	recorder = app.request(t, http.MethodPut, fmt.Sprintf("/api/admin/users/%d", user.ID), update, cookie, csrf)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("Art ändern = %d: %s", recorder.Code, recorder.Body.String())
+	}
+	user = decodeUser(t, recorder)
+	if user.EmployeeType != "geselle" {
+		t.Fatalf("geänderte Art = %+v", user)
+	}
+
+	body = `{"name":"Falsch","role":"mitarbeiter","employee_type":"buero","password":""}`
+	recorder = app.request(t, http.MethodPost, "/api/admin/users", body, cookie, csrf)
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("ungültige Art = %d, erwartet 400", recorder.Code)
+	}
+
+	body = `{"name":"Büro","role":"vorgesetzter","employee_type":"buero","password":""}`
+	recorder = app.request(t, http.MethodPost, "/api/admin/users", body, cookie, csrf)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("Büro anlegen = %d: %s", recorder.Code, recorder.Body.String())
+	}
+	user = decodeUser(t, recorder)
+	if user.EmployeeType != "buero" || user.EmployeeTypeLabel != "Büro" {
+		t.Fatalf("unerwartete Büro-Art: %+v", user)
+	}
+}
+
 func TestAdminLogout(t *testing.T) {
 	app := newAuthTestApp(t)
 	cookie, response := app.login(t, app.adminName, app.startPassword)

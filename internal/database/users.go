@@ -42,19 +42,54 @@ func (r Role) Label() string {
 	}
 }
 
+// EmployeeType unterscheidet Azubi, Geselle und Büro.
+type EmployeeType string
+
+const (
+	EmployeeTypeAzubi   EmployeeType = "azubi"
+	EmployeeTypeGeselle EmployeeType = "geselle"
+	EmployeeTypeBuero   EmployeeType = "buero"
+)
+
+// Valid prüft die Mitarbeiterart.
+func (t EmployeeType) Valid() bool {
+	switch t {
+	case EmployeeTypeAzubi, EmployeeTypeGeselle, EmployeeTypeBuero:
+		return true
+	default:
+		return false
+	}
+}
+
+// Label liefert die deutsche Anzeigeform.
+func (t EmployeeType) Label() string {
+	switch t {
+	case EmployeeTypeAzubi:
+		return "Azubi"
+	case EmployeeTypeGeselle:
+		return "Geselle"
+	case EmployeeTypeBuero:
+		return "Büro"
+	default:
+		return string(t)
+	}
+}
+
 // User ist die öffentliche Sicht auf einen Benutzer ohne Passwortdaten.
 type User struct {
-	ID                 int64  `json:"id"`
-	Name               string `json:"name"`
-	Role               Role   `json:"role"`
-	RoleLabel          string `json:"role_label"`
-	Active             bool   `json:"active"`
-	Deleted            bool   `json:"deleted"`
-	HasPassword        bool   `json:"has_password"`
-	MustChangePassword bool   `json:"must_change_password"`
-	LastLoginAt        string `json:"last_login_at"`
-	CreatedAt          string `json:"created_at"`
-	UpdatedAt          string `json:"updated_at"`
+	ID                 int64        `json:"id"`
+	Name               string       `json:"name"`
+	Role               Role         `json:"role"`
+	RoleLabel          string       `json:"role_label"`
+	EmployeeType       EmployeeType `json:"employee_type"`
+	EmployeeTypeLabel  string       `json:"employee_type_label"`
+	Active             bool         `json:"active"`
+	Deleted            bool         `json:"deleted"`
+	HasPassword        bool         `json:"has_password"`
+	MustChangePassword bool         `json:"must_change_password"`
+	LastLoginAt        string       `json:"last_login_at"`
+	CreatedAt          string       `json:"created_at"`
+	UpdatedAt          string       `json:"updated_at"`
 }
 
 type userRecord struct {
@@ -65,10 +100,10 @@ type userRecord struct {
 	authVersion int64
 }
 
-const userColumns = `id, name, role, active, deleted, password_hash <> '', must_change_password,
+const userColumns = `id, name, role, employee_type, active, deleted, password_hash <> '', must_change_password,
     last_login_at, created_at, updated_at`
 
-const userRecordColumns = `id, name, role, active, deleted, password_hash, password_salt,
+const userRecordColumns = `id, name, role, employee_type, active, deleted, password_hash, password_salt,
     password_iterations, must_change_password, auth_version, last_login_at, created_at, updated_at`
 
 type rowScanner interface {
@@ -81,15 +116,17 @@ type rowQueryer interface {
 
 func scanUser(row rowScanner) (User, error) {
 	var user User
-	var role string
+	var role, employeeType string
 	var active, deleted, hasPassword, mustChange int64
-	err := row.Scan(&user.ID, &user.Name, &role, &active, &deleted, &hasPassword, &mustChange,
+	err := row.Scan(&user.ID, &user.Name, &role, &employeeType, &active, &deleted, &hasPassword, &mustChange,
 		&user.LastLoginAt, &user.CreatedAt, &user.UpdatedAt)
 	if err != nil {
 		return User{}, err
 	}
 	user.Role = Role(role)
 	user.RoleLabel = user.Role.Label()
+	user.EmployeeType = EmployeeType(employeeType)
+	user.EmployeeTypeLabel = user.EmployeeType.Label()
 	user.Active = active == 1
 	user.Deleted = deleted == 1
 	user.HasPassword = hasPassword == 1
@@ -99,10 +136,10 @@ func scanUser(row rowScanner) (User, error) {
 
 func scanUserRecord(row rowScanner) (userRecord, error) {
 	var record userRecord
-	var role string
+	var role, employeeType string
 	var active, deleted, mustChange int64
 	var iterations int64
-	err := row.Scan(&record.user.ID, &record.user.Name, &role, &active, &deleted,
+	err := row.Scan(&record.user.ID, &record.user.Name, &role, &employeeType, &active, &deleted,
 		&record.hash, &record.salt, &iterations, &mustChange, &record.authVersion,
 		&record.user.LastLoginAt, &record.user.CreatedAt, &record.user.UpdatedAt)
 	if err != nil {
@@ -111,6 +148,8 @@ func scanUserRecord(row rowScanner) (userRecord, error) {
 	record.iterations = int(iterations)
 	record.user.Role = Role(role)
 	record.user.RoleLabel = record.user.Role.Label()
+	record.user.EmployeeType = EmployeeType(employeeType)
+	record.user.EmployeeTypeLabel = record.user.EmployeeType.Label()
 	record.user.Active = active == 1
 	record.user.Deleted = deleted == 1
 	record.user.HasPassword = record.hash != ""
@@ -206,19 +245,38 @@ func normalizeName(name string) (string, error) {
 	return name, nil
 }
 
+func normalizeEmployeeType(role Role, employeeType EmployeeType) (EmployeeType, error) {
+	switch role {
+	case RoleAdmin, RoleSupervisor:
+		return EmployeeTypeBuero, nil
+	case RoleEmployee:
+		if employeeType == "" {
+			return EmployeeTypeGeselle, nil
+		}
+		if employeeType != EmployeeTypeAzubi && employeeType != EmployeeTypeGeselle {
+			return "", invalid("Für Mitarbeiter bitte Azubi oder Geselle wählen")
+		}
+		return employeeType, nil
+	default:
+		return "", invalid("Ungültige Rolle")
+	}
+}
+
 // CreateUserInput beschreibt eine neue Person.
 type CreateUserInput struct {
-	Name     string
-	Role     Role
-	Password string
+	Name         string
+	Role         Role
+	EmployeeType EmployeeType
+	Password     string
 }
 
 // UpdateUserInput beschreibt eine Änderung an einer Person.
 type UpdateUserInput struct {
-	Name     string
-	Role     Role
-	Active   bool
-	Password string
+	Name         string
+	Role         Role
+	EmployeeType EmployeeType
+	Active       bool
+	Password     string
 }
 
 // AuthenticateAdmin prüft Name und Passwort eines aktiven Admins.
@@ -269,6 +327,10 @@ func (s *Store) CreateUser(ctx context.Context, actorID int64, input CreateUserI
 	if !input.Role.Valid() {
 		return User{}, invalid("Ungültige Rolle")
 	}
+	employeeType, err := normalizeEmployeeType(input.Role, input.EmployeeType)
+	if err != nil {
+		return User{}, err
+	}
 	hashValue, salt, iterations := "", "", 0
 	mustChange := 0
 	if input.Role == RoleAdmin {
@@ -292,10 +354,10 @@ func (s *Store) CreateUser(ctx context.Context, actorID int64, input CreateUserI
 	defer tx.Rollback()
 	now := s.timestamp()
 	result, err := tx.ExecContext(ctx, `INSERT INTO users(
-            name, role, active, deleted, password_hash, password_salt, password_iterations,
-            must_change_password, created_at, updated_at)
-        VALUES(?, ?, 1, 0, ?, ?, ?, ?, ?, ?)`,
-		name, string(input.Role), hashValue, salt, iterations, mustChange, now, now)
+            name, role, employee_type, active, deleted, password_hash, password_salt,
+            password_iterations, must_change_password, created_at, updated_at)
+        VALUES(?, ?, ?, 1, 0, ?, ?, ?, ?, ?, ?)`,
+		name, string(input.Role), string(employeeType), hashValue, salt, iterations, mustChange, now, now)
 	if isUniqueViolation(err) {
 		return User{}, ErrConflict
 	}
@@ -307,7 +369,7 @@ func (s *Store) CreateUser(ctx context.Context, actorID int64, input CreateUserI
 		return User{}, err
 	}
 	if err = s.insertAudit(ctx, tx, actorID, "user.create", "user", id,
-		map[string]any{"name": name, "role": input.Role}); err != nil {
+		map[string]any{"name": name, "role": input.Role, "employee_type": employeeType}); err != nil {
 		return User{}, err
 	}
 	if err = tx.Commit(); err != nil {
@@ -324,6 +386,10 @@ func (s *Store) UpdateUser(ctx context.Context, actorID, userID int64, input Upd
 	}
 	if !input.Role.Valid() {
 		return User{}, invalid("Ungültige Rolle")
+	}
+	employeeType, err := normalizeEmployeeType(input.Role, input.EmployeeType)
+	if err != nil {
+		return User{}, err
 	}
 
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -378,10 +444,10 @@ func (s *Store) UpdateUser(ctx context.Context, actorID, userID int64, input Upd
 	}
 	now := s.timestamp()
 	_, err = tx.ExecContext(ctx, `UPDATE users SET
-            name = ?, role = ?, active = ?, password_hash = ?, password_salt = ?,
+            name = ?, role = ?, employee_type = ?, active = ?, password_hash = ?, password_salt = ?,
             password_iterations = ?, must_change_password = ?, auth_version = ?, updated_at = ?
         WHERE id = ?`,
-		name, string(input.Role), boolInt(input.Active), hashValue, salt, iterations,
+		name, string(input.Role), string(employeeType), boolInt(input.Active), hashValue, salt, iterations,
 		boolInt(mustChange), authVersion, now, userID)
 	if isUniqueViolation(err) {
 		return User{}, ErrConflict
@@ -396,10 +462,12 @@ func (s *Store) UpdateUser(ctx context.Context, actorID, userID int64, input Upd
 	}
 	if err = s.insertAudit(ctx, tx, actorID, "user.update", "user", userID, map[string]any{
 		"before": map[string]any{
-			"name": target.user.Name, "role": target.user.Role, "active": target.user.Active,
+			"name": target.user.Name, "role": target.user.Role,
+			"employee_type": target.user.EmployeeType, "active": target.user.Active,
 		},
 		"after": map[string]any{
-			"name": name, "role": input.Role, "active": input.Active,
+			"name": name, "role": input.Role,
+			"employee_type": employeeType, "active": input.Active,
 		},
 		"password_changed": passwordChanged,
 	}); err != nil {

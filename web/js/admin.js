@@ -38,23 +38,6 @@ function showMessage(text, isError = false) {
   setMessage($('admin-message'), text, isError);
 }
 
-function setBreadcrumb(section = '') {
-  const admin = $('breadcrumb-admin');
-  const separator = $('breadcrumb-sep');
-  const current = $('breadcrumb-current');
-  if (!section) {
-    admin.setAttribute('aria-current', 'page');
-    separator.hidden = true;
-    current.hidden = true;
-    current.textContent = '';
-    return;
-  }
-  admin.removeAttribute('aria-current');
-  separator.hidden = false;
-  current.hidden = false;
-  current.textContent = section;
-}
-
 function showView(name) {
   Object.entries(views).forEach(([key, element]) => {
     element.hidden = key !== name;
@@ -67,7 +50,6 @@ function showLogin(text = '') {
   const dialog = $('edit-dialog');
   if (dialog.open) dialog.close();
   showView('login');
-  setBreadcrumb('');
   setStatus('', 'Nicht angemeldet');
   $('login-password').value = '';
   setMessage($('login-error'), text, Boolean(text));
@@ -78,7 +60,6 @@ function showPasswordView(forced = false) {
   const dialog = $('edit-dialog');
   if (dialog.open) dialog.close();
   showView('password');
-  setBreadcrumb('Passwort ändern');
   setStatus('warn', 'Passwort ändern');
   $('password-help').textContent = forced
     ? 'Das Startpasswort muss vor der Benutzerverwaltung geändert werden.'
@@ -93,7 +74,6 @@ function showPasswordView(forced = false) {
 
 function showAdminView() {
   showView('admin');
-  setBreadcrumb('Benutzerverwaltung');
   setStatus('ok', `Angemeldet: ${state.session.user.name}`);
   showMessage('');
   loadUsers().catch((error) => handleError($('users-error'), error));
@@ -202,6 +182,9 @@ function userRow(user) {
   const role = document.createElement('td');
   role.textContent = user.role_label;
 
+  const type = document.createElement('td');
+  type.textContent = user.employee_type_label || '–';
+
   const status = document.createElement('td');
   status.append(badge(user.active ? 'Aktiv' : 'Inaktiv', user.active ? 'ok' : 'off'));
 
@@ -234,7 +217,7 @@ function userRow(user) {
   }
 
   actions.append(actionWrap);
-  row.append(name, role, status, password, lastLogin, actions);
+  row.append(name, role, type, status, password, lastLogin, actions);
   return row;
 }
 
@@ -252,10 +235,32 @@ async function loadUsers() {
   renderUsers();
 }
 
+function typeOptions(role) {
+  if (role === 'mitarbeiter') {
+    return [['azubi', 'Azubi'], ['geselle', 'Geselle']];
+  }
+  return [['buero', 'Büro']];
+}
+
+function syncTypeSelect(select, role, selected) {
+  const current = selected || select.value;
+  const options = typeOptions(role);
+  select.replaceChildren();
+  options.forEach(([value, label]) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.append(option);
+  });
+  const fallback = role === 'mitarbeiter' ? 'geselle' : 'buero';
+  select.value = options.some(([value]) => value === current) ? current : fallback;
+}
+
 function syncCreatePassword() {
   const isAdmin = $('create-role').value === 'admin';
   $('create-password-wrap').hidden = !isAdmin;
   $('create-password').required = isAdmin;
+  syncTypeSelect($('create-type'), $('create-role').value, $('create-type').value);
 }
 
 function openEdit(user) {
@@ -263,6 +268,7 @@ function openEdit(user) {
   state.editingID = user.id;
   $('edit-name').value = user.name;
   $('edit-role').value = user.role;
+  syncTypeSelect($('edit-type'), user.role, user.employee_type);
   $('edit-active').checked = user.active;
   $('edit-role').disabled = isSelf;
   $('edit-active').disabled = isSelf;
@@ -394,6 +400,7 @@ $('create-user-form').addEventListener('submit', async (event) => {
       body: JSON.stringify({
         name: $('create-name').value.trim(),
         role,
+        employee_type: $('create-type').value,
         password,
       }),
     });
@@ -402,6 +409,7 @@ $('create-user-form').addEventListener('submit', async (event) => {
       : `Benutzer „${user.name}“ angelegt.`;
     $('create-user-form').reset();
     syncCreatePassword();
+    syncTypeSelect($('create-type'), $('create-role').value, 'geselle');
     await loadUsers();
     showMessage(note);
   } catch (error) {
@@ -424,7 +432,10 @@ $('user-rows').addEventListener('click', (event) => {
   if (button.dataset.action === 'delete') deleteUser(user);
 });
 
-$('edit-role').addEventListener('change', syncEditPassword);
+$('edit-role').addEventListener('change', () => {
+  syncEditPassword();
+  syncTypeSelect($('edit-type'), $('edit-role').value, $('edit-type').value);
+});
 
 $('generate-edit-password').addEventListener('click', () => {
   $('edit-password').value = randomPassword();
@@ -459,6 +470,7 @@ $('edit-form').addEventListener('submit', async (event) => {
       body: JSON.stringify({
         name: $('edit-name').value.trim(),
         role,
+        employee_type: $('edit-type').value,
         active: $('edit-active').checked,
         password,
       }),
@@ -480,6 +492,7 @@ $('edit-form').addEventListener('submit', async (event) => {
 });
 
 syncCreatePassword();
+syncTypeSelect($('create-type'), 'mitarbeiter', 'geselle');
 
 api('/api/admin/session')
   .then(applySession)

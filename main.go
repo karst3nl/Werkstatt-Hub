@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 
 	"github.com/karst3nl/werkstatt-hub/internal/database"
 	"github.com/karst3nl/werkstatt-hub/internal/handlers"
@@ -42,6 +43,14 @@ func main() {
 		log.Fatal(err)
 	}
 	priorityScale, err := system.PriorityScaleFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	location, err := system.Location()
+	if err != nil {
+		log.Fatal(err)
+	}
+	reminderDays, err := system.ReminderDays()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -87,6 +96,8 @@ func main() {
 		SessionTTL:    sessionTTL,
 		SecureCookies: system.SecureCookies(),
 		PriorityScale: priorityScale,
+		Location:      location,
+		ReminderDays:  reminderDays,
 	})
 	mux := http.NewServeMux()
 	app.Register(mux)

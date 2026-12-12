@@ -25,12 +25,22 @@ type systemInfo struct {
 	Users         int    `json:"users"`
 }
 
+type dashboardStats struct {
+	Users        int `json:"users"`
+	Ideas        int `json:"ideas"`
+	OpenTasks    int `json:"open_tasks"`
+	OverdueTasks int `json:"overdue_tasks"`
+}
+
 type dashboardResponse struct {
-	App      string     `json:"app"`
-	Version  string     `json:"version"`
-	NextStep string     `json:"next_step"`
-	Modules  []module   `json:"modules"`
-	System   systemInfo `json:"system"`
+	App           string          `json:"app"`
+	Version       string          `json:"version"`
+	NextStep      string          `json:"next_step"`
+	Stats         dashboardStats  `json:"stats"`
+	RecentIdeas   []database.Idea `json:"recent_ideas"`
+	UpcomingTasks []taskView      `json:"upcoming_tasks"`
+	Modules       []module        `json:"modules"`
+	System        systemInfo      `json:"system"`
 }
 
 func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
@@ -42,13 +52,48 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Datenbank nicht erreichbar"})
 		return
 	}
+	ideas, err := h.store.ListIdeas(ctx, database.IdeaFilter{}, database.IdeaSortUpdated)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Datenbank nicht erreichbar"})
+		return
+	}
+	tasks, err := h.store.ListTasks(ctx, database.TaskFilter{})
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Datenbank nicht erreichbar"})
+		return
+	}
+	recentIdeas := ideas
+	if len(recentIdeas) > 3 {
+		recentIdeas = recentIdeas[:3]
+	}
+	openTasks := 0
+	overdueTasks := 0
+	upcomingTasks := make([]taskView, 0, 3)
+	for _, task := range tasks {
+		if task.Status == database.TaskStatusDone {
+			continue
+		}
+		openTasks++
+		view := h.taskView(task)
+		if view.DueState == "overdue" {
+			overdueTasks++
+		}
+		if len(upcomingTasks) < 3 {
+			upcomingTasks = append(upcomingTasks, view)
+		}
+	}
 	response := dashboardResponse{
 		App:      "Werkstatt-Hub",
 		Version:  h.version,
-		NextStep: "Aufgabenboard und Erinnerungen",
+		NextStep: "Werkzeugbestand und Verbrauchsmaterial",
+		Stats: dashboardStats{
+			Users: users, Ideas: len(ideas), OpenTasks: openTasks, OverdueTasks: overdueTasks,
+		},
+		RecentIdeas:   recentIdeas,
+		UpcomingTasks: upcomingTasks,
 		Modules: []module{
 			{ID: "ideas", Name: "Ideenboard", Description: "Vorschläge sammeln, besprechen und priorisieren.", Stage: "aktiv", Path: "/ideas.html"},
-			{ID: "tasks", Name: "Aufgabenboard", Description: "Aufgaben zuweisen, Fälligkeiten behalten und abnehmen.", Stage: "geplant"},
+			{ID: "tasks", Name: "Aufgabenboard", Description: "Aufgaben zuweisen, Fälligkeiten behalten und abnehmen.", Stage: "aktiv", Path: "/tasks.html"},
 			{ID: "tools", Name: "Werkzeugbestand", Description: "Zustand, Meldungen und Anschaffungen im Blick behalten.", Stage: "geplant"},
 			{ID: "materials", Name: "Verbrauchsmaterial", Description: "Bestand prüfen und rechtzeitig nachbestellen.", Stage: "geplant"},
 			{ID: "maintenance", Name: "Werkstattwartung", Description: "Wiederkehrende Wartungen planen und dokumentieren.", Stage: "geplant"},

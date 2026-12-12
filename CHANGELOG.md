@@ -6,9 +6,31 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Mitarbeiterarten:** Benutzer tragen zusätzlich zu ihrer Rolle die Art
+  **Azubi**, **Geselle** oder **Büro**. Büro-Mitarbeiter entsprechen der Rolle
+  Vorgesetzter und verwalten Aufgaben sowie die Vorgesetzten-Priorität.
+  Migration 004 ergänzt bestehende Benutzer (Admins und Vorgesetzte werden zu
+  Büro, Mitarbeiter zu Geselle).
+- **Aufgabenboard:** Aufgaben mit Titel, Beschreibung, Fälligkeit, Zuweisung,
+  beiden Prioritäten, Kommentaren und Kanban-Status (Offen, In Arbeit, Zur
+  Kontrolle, Erledigt). Vorgesetzte und Admins erstellen, bearbeiten und
+  übernehmen Aufgaben; Mitarbeiter bearbeiten ihre eigenen Aufgaben und setzen
+  die Mitarbeiter-Priorität. Migration 005 legt die Aufgabentabelle an.
+- **Erinnerungen:** Dashboard und Aufgabenboard markieren überfällige, heute
+  fällige und bald fällige Aufgaben. Vorlauf und Werkstatt-Zeitzone sind über
+  Umgebungsvariablen einstellbar.
+- **Abnahme:** Erledigt wird eine Aufgabe erst durch eine signierte Abnahme
+  einer vorgesetzten oder administrativen Sitzung. Erledigte Aufgaben lassen
+  sich wieder öffnen; alle Änderungen landen im Audit-Log.
+- **Aufgabendetailseite** mit Statusaktionen, Prioritätsleisten, Kommentaren,
+  Bearbeitungsformular und Versionsprüfung.
+- Dokumentation für [Aufgabenboard](docs/aufgabenboard.md) und erweiterte
+  Benutzerarten.
+
 ### Geplant
 
-- Aufgabenboard mit Erinnerungen und Abnahme
 - Werkzeugbestand, Verbrauchsmaterialien, Kummerkasten und Werkstattwartung
 - Weitere Fachmodule gemäß [Roadmap](docs/roadmap.md)
 
@@ -16,6 +38,19 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
 
 ### Geändert
 
+- Startseite als Übersichts-Dashboard neu aufgebaut: Kennzahlen, Bereiche,
+  letzte Ideen und Systemstatus auf einen Blick. Die Hero-Fläche und die
+  große Dashboard-Überschrift entfallen.
+- Modulnavigation als Buttonleiste in die Taskleiste verlagert; der
+  Breadcrumb-Pfad entfällt.
+- Mitarbeiter-Priorität kann direkt beim Anlegen einer Idee gewählt werden.
+  Die Auswahl ist eine Leiste aus fünf Schraubenschlüsseln mit Hover-Vorschau
+  und Klick-Auswahl; die Detailseite nutzt dieselbe Leiste.
+- Filterleiste im Ideenboard entfernt. Das Board zeigt alle Ideen nach letzter
+  Änderung; die API unterstützt Filter und andere Sortierungen weiterhin.
+- Auswahlfelder auf Ideenboard, Ideendetail und Administration verwenden ein
+  eigenes App-Menü statt des Browser-Popups. Das native Select bleibt die
+  Datenquelle für Formular, Tastatur und Barrierefreiheit.
 - Projektlizenz von MIT auf die GNU Affero General Public License v3.0
   geändert. Drittkomponenten behalten ihre jeweiligen Lizenzen.
 

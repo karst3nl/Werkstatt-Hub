@@ -148,6 +148,21 @@ func TestIdeaLifecycle(t *testing.T) {
 	}
 }
 
+func TestCreateIdeaWithEmployeePriority(t *testing.T) {
+	store := newTestStore(t)
+	_, employee, _ := ideaTestUsers(t, store)
+	idea, err := store.CreateIdea(context.Background(), CreateIdeaInput{
+		Title: "Priorisiert", Description: "Direkt mit Priorität.", Category: "Allgemein",
+		AuthorID: employee.ID, EmployeePriority: intPointer(3),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if idea.EmployeePriority == nil || *idea.EmployeePriority != 3 || idea.Version != 1 {
+		t.Fatalf("Priorität bei Anlage = %+v", idea)
+	}
+}
+
 func TestIdeaValidationAndUnratedFilter(t *testing.T) {
 	store := newTestStore(t)
 	_, employee, _ := ideaTestUsers(t, store)

@@ -13,7 +13,17 @@ Kommentaren und zwei Prioritäten.
 1. **Neue Idee** öffnen.
 2. Titel, Kategorie und Beschreibung ausfüllen.
 3. Unter **Ersteller** die Person auswählen, die den Vorschlag einreicht.
-4. **Idee anlegen**.
+4. Optional direkt die **Mitarbeiter-Priorität** setzen.
+5. **Idee anlegen**.
+
+Die Mitarbeiter-Priorität kann bereits bei der Anlage gesetzt werden. Die
+Vorgesetzten-Priorität folgt auf der Detailseite durch eine berechtigte Person.
+
+Die Priorität wird als Leiste aus fünf Schraubenschlüsseln gewählt. Beim
+Darüberfahren füllen sich die Symbole als Vorschau; ein Klick übernimmt die
+Stufe. Über **Noch nicht gesetzt** lässt sich die Auswahl wieder entfernen.
+
+![Neue Idee mit Schraubenschlüssel-Priorität](images/idee-neu.png)
 
 Die Erstellerwahl gilt nur für diesen Beitrag. Sie erzeugt keine Anmeldung und
 wechselt keine bestehende Namenssitzung. Name und Zeitpunkt der Einreichung
@@ -21,7 +31,7 @@ werden serverseitig als unveränderliche Signatur gespeichert. Das Audit der
 Neuanlage nennt den gewählten Ersteller.
 
 Kategorien sind frei benennbare Pflichtfelder mit höchstens 100 Zeichen. Bereits
-verwendete Kategorien werden beim Anlegen und Filtern vorgeschlagen.
+verwendete Kategorien werden beim Anlegen vorgeschlagen.
 
 ## Namenssitzung
 
@@ -96,19 +106,16 @@ nachträglich verändert.
 - Unverändertes Speichern erzeugt keinen zusätzlichen Audit-Eintrag.
 - Die ursprüngliche Signatur bleibt bei allen Änderungen erhalten.
 
-## Filter und Sortierung
+## Anzeige
 
-Das Board filtert nach:
+Das Board zeigt alle Ideen, zuletzt geänderte zuerst. Über der Liste stehen die
+Anzahl der Ideen und der Button **Neue Idee**. Die API unterstützt weiterhin
+Filter und andere Sortierungen; die Oberfläche nutzt derzeit die
+Standardsortierung.
 
-- Kategorie
-- Status
-- Mitarbeiter-Priorität, einschließlich „Noch nicht gesetzt“
-- Vorgesetzten-Priorität, einschließlich „Noch nicht gesetzt“
-- starke Abweichung
-
-Sortiert wird nach zuletzt geändert, neueste zuerst oder absteigender
-Mitarbeiter-/Vorgesetzten-Priorität. Unbewertete Ideen stehen bei der
-Prioritätssortierung am Ende.
+Auswahlfelder verwenden ein eigenes, lokal gestaltetes Menü statt des
+Browser-Popups. Das native Select bleibt dabei die Datenquelle für Formular,
+Tastaturbedienung und Barrierefreiheit.
 
 ## Detailseite
 
@@ -147,7 +154,7 @@ Passwörter und Sitzungstokens erscheinen nie im Audit-Log.
 
 | Methode | Pfad | Zweck |
 | --- | --- | --- |
-| `GET` | `/api/ideas` | Liste mit Filtern und Sortierung |
+| `GET` | `/api/ideas` | Liste; Filter und Sortierung optional |
 | `POST` | `/api/ideas` | Idee mit ausgewähltem Ersteller anlegen |
 | `GET` | `/api/ideas/{id}` | Detail, Kommentare und eigene Rechte |
 | `PUT` | `/api/ideas/{id}` | Titel, Beschreibung, Kategorie und Status ändern |

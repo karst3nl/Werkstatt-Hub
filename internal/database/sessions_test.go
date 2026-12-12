@@ -38,6 +38,10 @@ func TestSessionKinds(t *testing.T) {
 	if nameSession.Kind != SessionKindName || nameSession.User.ID != employee.ID {
 		t.Fatalf("Namenssitzung = %+v", nameSession)
 	}
+	if nameSession.User.EmployeeType != EmployeeTypeGeselle ||
+		nameSession.User.EmployeeTypeLabel != "Geselle" {
+		t.Fatalf("Mitarbeiterart der Sitzung = %+v", nameSession.User)
+	}
 	if _, _, _, err = store.CreateSessionForKind(ctx, employee.ID, "falsch", time.Hour); err == nil {
 		t.Fatal("ungültige Sitzungsart wurde akzeptiert")
 	}

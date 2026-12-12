@@ -73,14 +73,23 @@ in `schema_migrations` festgehalten. Eine veränderte Migration oder eine Lücke
 in der Historie führt zu einem Startfehler statt zu stillen Änderungen.
 
 Das `Store`-Objekt bündelt Benutzerverwaltung, Passwort-Hashes, Sitzungen,
-Ideen, Kommentare und Audit-Log. Änderungen an Rolle, Aktivstatus oder Passwort
-laufen in einer Transaktion und beenden bestehende Sitzungen. Der letzte aktive
-Admin und das eigene Konto sind geschützt.
+Ideen, Aufgaben, Kommentare und Audit-Log. Änderungen an Rolle, Aktivstatus oder
+Passwort laufen in einer Transaktion und beenden bestehende Sitzungen. Der
+letzte aktive Admin und das eigene Konto sind geschützt.
+
+Benutzer tragen neben der Rolle eine Mitarbeiterart (`azubi`, `geselle`,
+`buero`). Vorgesetzte und Admins sind immer Büro; Mitarbeiter sind Azubi oder
+Geselle.
 
 Ideen speichern ihre unveränderliche Signatur getrennt vom aktuellen
 Benutzernamen. Text-, Status- und Prioritätsänderungen prüfen die Version,
 schreiben das Audit-Log und beenden bei Bedarf keine Sitzungen. Kommentare sind
 über `entity_type` und `entity_id` für weitere Module vorbereitet.
+
+Aufgaben speichern Zuweisung, Fälligkeit, beide Prioritäten sowie die signierte
+Abnahme. Statuswechsel, Neuzuweisung und Prioritätsänderungen laufen
+transaktional, prüfen die Version und schreiben das Audit-Log. Fälligkeits-
+zustände werden in der Werkstatt-Zeitzone berechnet.
 
 ### `internal/handlers`
 
@@ -99,13 +108,17 @@ Statische Oberfläche ohne Framework:
 
 - `index.html` – Dashboard
 - `admin.html` – Anmeldung und Benutzerverwaltung
-- `ideas.html` – Ideenboard, Filter und neue Ideen
+- `ideas.html` – Ideenboard und neue Ideen
 - `idea.html` – Ideendetail, Prioritäten und Kommentare
+- `tasks.html` – Aufgabenboard, Erinnerungen und neue Aufgaben
+- `task.html` – Aufgabendetail, Status, Prioritäten und Kommentare
 - `404.html` – eigene Fehlerseite
-- `css/app.css`, `css/admin.css`, `css/ideas.css` – Gestaltung
-- `js/app.js`, `js/admin.js`, `js/ideas.js`, `js/idea.js` – Seitenlogik
+- `css/app.css`, `css/admin.css`, `css/ideas.css`, `css/tasks.css` – Gestaltung
+- `js/app.js`, `js/admin.js`, `js/ideas.js`, `js/idea.js`, `js/tasks.js`,
+  `js/task.js` – Seitenlogik
 - `js/name-session.js`, `js/priorities.js` – gemeinsame Namenssitzung und
   Prioritätsanzeige
+- `css/select-menu.css`, `js/select-menu.js` – eigene App-Auswahlfelder
 - `favicon.svg`
 
 Neue Seiten erhalten eine eigene HTML-Datei, binden `/css/app.css` und ihre
@@ -122,6 +135,8 @@ Nummer:
 001_initial.sql
 002_admin_auth.sql
 003_ideas.sql
+004_employee_types.sql
+005_tasks.sql
 ```
 
 Regeln:

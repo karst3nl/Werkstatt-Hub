@@ -14,6 +14,8 @@ type userResponse struct {
 	Name               string `json:"name"`
 	Role               string `json:"role"`
 	RoleLabel          string `json:"role_label"`
+	EmployeeType       string `json:"employee_type"`
+	EmployeeTypeLabel  string `json:"employee_type_label"`
 	Active             bool   `json:"active"`
 	HasPassword        bool   `json:"has_password"`
 	MustChangePassword bool   `json:"must_change_password"`
@@ -23,16 +25,18 @@ type userResponse struct {
 }
 
 type createUserRequest struct {
-	Name     string `json:"name"`
-	Role     string `json:"role"`
-	Password string `json:"password"`
+	Name         string `json:"name"`
+	Role         string `json:"role"`
+	EmployeeType string `json:"employee_type"`
+	Password     string `json:"password"`
 }
 
 type updateUserRequest struct {
-	Name     string `json:"name"`
-	Role     string `json:"role"`
-	Active   bool   `json:"active"`
-	Password string `json:"password"`
+	Name         string `json:"name"`
+	Role         string `json:"role"`
+	EmployeeType string `json:"employee_type"`
+	Active       bool   `json:"active"`
+	Password     string `json:"password"`
 }
 
 func toUserResponse(user database.User) userResponse {
@@ -41,6 +45,8 @@ func toUserResponse(user database.User) userResponse {
 		Name:               user.Name,
 		Role:               string(user.Role),
 		RoleLabel:          user.Role.Label(),
+		EmployeeType:       string(user.EmployeeType),
+		EmployeeTypeLabel:  user.EmployeeType.Label(),
 		Active:             user.Active,
 		HasPassword:        user.HasPassword,
 		MustChangePassword: user.MustChangePassword,
@@ -85,9 +91,10 @@ func (h *Handler) adminCreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	user, err := h.store.CreateUser(r.Context(), session.User.ID, database.CreateUserInput{
-		Name:     request.Name,
-		Role:     database.Role(request.Role),
-		Password: request.Password,
+		Name:         request.Name,
+		Role:         database.Role(request.Role),
+		EmployeeType: database.EmployeeType(request.EmployeeType),
+		Password:     request.Password,
 	})
 	if err != nil {
 		writeUserError(w, err)
@@ -114,10 +121,11 @@ func (h *Handler) adminUpdateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	user, err := h.store.UpdateUser(r.Context(), session.User.ID, id, database.UpdateUserInput{
-		Name:     request.Name,
-		Role:     database.Role(request.Role),
-		Active:   request.Active,
-		Password: request.Password,
+		Name:         request.Name,
+		Role:         database.Role(request.Role),
+		EmployeeType: database.EmployeeType(request.EmployeeType),
+		Active:       request.Active,
+		Password:     request.Password,
 	})
 	if err != nil {
 		writeUserError(w, err)

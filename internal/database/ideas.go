@@ -113,10 +113,11 @@ func (s IdeaSort) Valid() bool {
 
 // CreateIdeaInput beschreibt eine neue Idee.
 type CreateIdeaInput struct {
-	Title       string
-	Description string
-	Category    string
-	AuthorID    int64
+	Title            string
+	Description      string
+	Category         string
+	AuthorID         int64
+	EmployeePriority *int
 }
 
 // UpdateIdeaInput beschreibt eine Änderung an einer Idee.
@@ -328,11 +329,15 @@ func (s *Store) CreateIdea(ctx context.Context, input CreateIdeaInput) (Idea, er
 	}
 	defer tx.Rollback()
 	now := s.timestamp()
+	var employeePriority any
+	if input.EmployeePriority != nil {
+		employeePriority = *input.EmployeePriority
+	}
 	result, err := tx.ExecContext(ctx, `INSERT INTO ideas(
             title, description, category, status, author_id, signature_name, signed_at,
-            version, created_at, updated_at)
-        VALUES(?, ?, ?, 'neu', ?, ?, ?, 1, ?, ?)`,
-		title, description, category, author.ID, author.Name, now, now, now)
+            employee_priority, version, created_at, updated_at)
+        VALUES(?, ?, ?, 'neu', ?, ?, ?, ?, 1, ?, ?)`,
+		title, description, category, author.ID, author.Name, now, employeePriority, now, now)
 	if err != nil {
 		return Idea{}, err
 	}
@@ -340,8 +345,10 @@ func (s *Store) CreateIdea(ctx context.Context, input CreateIdeaInput) (Idea, er
 	if err != nil {
 		return Idea{}, err
 	}
-	if err = s.insertAudit(ctx, tx, author.ID, "idea.create", "idea", id,
-		map[string]any{"title": title, "category": category, "status": IdeaStatusNew}); err != nil {
+	if err = s.insertAudit(ctx, tx, author.ID, "idea.create", "idea", id, map[string]any{
+		"title": title, "category": category, "status": IdeaStatusNew,
+		"employee_priority": input.EmployeePriority,
+	}); err != nil {
 		return Idea{}, err
 	}
 	if err = tx.Commit(); err != nil {

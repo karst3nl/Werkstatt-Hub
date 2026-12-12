@@ -13,41 +13,7 @@
   margin-bottom: 18px;
 }
 
-.name-session {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-height: 40px;
-}
-
-.name-session-label {
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 650;
-}
-
-.name-dialog form {
-  display: grid;
-  gap: 11px;
-}
-
-.name-dialog h2 { margin: 0; }
-.name-dialog label { font-size: 14px; font-weight: 700; }
-.name-dialog .muted { margin: 0; }
-
-.filter-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 18px;
-}
-
-.filter-check {
-  align-self: end;
-  min-height: 47px;
-  padding: 0 2px;
-}
+.priority-controls .priority-picker-host { flex: 1; }
 
 .form-grid textarea,
 .form-stack textarea,
@@ -79,6 +45,25 @@
 }
 
 .comment-form label { font-size: 14px; font-weight: 700; }
+
+.ideas-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 14px;
+}
+
+.ideas-list-head h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -.02em;
+}
+
+.ideas-count {
+  color: var(--muted);
+  font-size: 13px;
+}
 
 .idea-grid {
   display: grid;
@@ -277,8 +262,6 @@
   gap: 8px;
 }
 
-.priority-controls select { min-width: 180px; }
-
 .comment-list {
   display: grid;
   gap: 10px;
@@ -311,15 +294,7 @@
   white-space: pre-wrap;
 }
 
-.breadcrumb-current {
-  max-width: 32ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 @media (max-width: 900px) {
-  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .idea-grid { grid-template-columns: 1fr; }
 }
 
@@ -327,11 +302,8 @@
   .ideas-main { width: min(100% - 28px, 1120px); }
   .ideas-toolbar { align-items: flex-start; flex-direction: column; }
   .ideas-toolbar > .button { width: 100%; }
-  .filter-grid { grid-template-columns: 1fr; }
-  .filter-check { min-height: 0; }
+  .ideas-list-head { margin-top: 22px; }
   .idea-card { padding: 16px; }
   .priority-editor-row { align-items: flex-start; flex-direction: column; }
   .priority-controls { width: 100%; }
-  .priority-controls select { flex: 1; min-width: 0; }
-  .breadcrumb-current { max-width: 22ch; }
 }

@@ -132,7 +132,7 @@
     state.users
       .filter((user) => user.role !== 'admin')
       .forEach((user) => {
-        const option = element('option', '', `${user.name} (${user.role_label})`);
+        const option = element('option', '', `${user.name} (${user.employee_type_label || user.role_label})`);
         option.value = String(user.id);
         select.append(option);
       });

@@ -25,6 +25,7 @@ curl -fsSL https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/scripts
 | --- | --- |
 | Erste Admin-Anmeldung | [Benutzer und Anmeldung](Benutzer-und-Anmeldung) |
 | Ideen, Prioritäten und Kommentare | [Ideenboard](Ideenboard) |
+| Aufgaben, Fälligkeiten und Abnahme | [Aufgabenboard](Aufgabenboard) |
 | Lokaler Test ohne GitHub | [Lokaler Test](Lokaler-Test) |
 | Lokal starten | [Direktstart](Direktstart) |
 | Dauerbetrieb auf dem Raspberry Pi | [Raspberry Pi und systemd](Raspberry-Pi) |
@@ -37,8 +38,9 @@ Das **Grundgerüst** ist umgesetzt:
 
 - Dashboard und Systemstatus
 - Admin-Anmeldung mit Startpasswort und Pflicht-Passwortwechsel
-- Benutzerverwaltung mit Rollen und Sitzungswiderruf
+- Benutzerverwaltung mit Rollen, Mitarbeiterarten und Sitzungswiderruf
 - Ideenboard mit Namenssitzung, Signaturen, Kommentaren und zwei Prioritäten
+- Aufgabenboard mit Zuweisung, Fälligkeiten, Kanban-Status und Abnahme
 - SQLite im WAL-Modus
 - versionierte Migrationen mit Prüfsummen und Sicherung
 - Health-, Dashboard- und Admin-API
@@ -52,6 +54,7 @@ Die Fachmodule folgen Schritt für Schritt. Die Reihenfolge steht in der
 
 - [Benutzer und Anmeldung](Benutzer-und-Anmeldung) – Admin-Login und Benutzerverwaltung
 - [Ideenboard](Ideenboard) – Ideen, Namenssitzung, Prioritäten und Kommentare
+- [Aufgabenboard](Aufgabenboard) – Aufgaben, Fälligkeiten und Abnahme
 - [Architektur](Architektur) – Aufbau, Datenbank, Migrationen und Frontend
 - [Entwicklung](Entwicklung) – lokales Setup, Tests und Konventionen
 - [Betrieb und API](Betrieb-und-API) – Start, Datenverzeichnis und Endpunkte

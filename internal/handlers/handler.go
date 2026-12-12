@@ -10,11 +10,13 @@ import (
 	"github.com/karst3nl/werkstatt-hub/internal/system"
 )
 
-// Options steuert Sitzungsdauer, Cookie-Sicherheit und Prioritätsskala.
+// Options steuert Sitzungsdauer, Cookie-Sicherheit, Prioritätsskala und Fristen.
 type Options struct {
 	SessionTTL    time.Duration
 	SecureCookies bool
 	PriorityScale system.PriorityScale
+	Location      *time.Location
+	ReminderDays  int
 }
 
 // Handler bündelt die gemeinsamen Abhängigkeiten aller HTTP-Routen.
@@ -26,6 +28,8 @@ type Handler struct {
 	sessionTTL    time.Duration
 	secureCookies bool
 	priorityScale system.PriorityScale
+	location      *time.Location
+	reminderDays  int
 }
 
 // New erzeugt einen Handler für die laufende Anwendung.
@@ -36,6 +40,12 @@ func New(store *database.Store, version, databasePath string, started time.Time,
 	if !options.PriorityScale.Valid() {
 		options.PriorityScale = system.PriorityScale{Min: 1, Max: 5}
 	}
+	if options.Location == nil {
+		options.Location = time.UTC
+	}
+	if options.ReminderDays <= 0 {
+		options.ReminderDays = 3
+	}
 	return &Handler{
 		store:         store,
 		version:       version,
@@ -44,6 +54,8 @@ func New(store *database.Store, version, databasePath string, started time.Time,
 		sessionTTL:    options.SessionTTL,
 		secureCookies: options.SecureCookies,
 		priorityScale: options.PriorityScale,
+		location:      options.Location,
+		reminderDays:  options.ReminderDays,
 	}
 }
 
@@ -65,6 +77,15 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/ideas/{id}/employee-priority", h.updateEmployeePriority)
 	mux.HandleFunc("PUT /api/ideas/{id}/supervisor-priority", h.updateSupervisorPriority)
 	mux.HandleFunc("POST /api/ideas/{id}/comments", h.createIdeaComment)
+
+	mux.HandleFunc("GET /api/tasks", h.listTasks)
+	mux.HandleFunc("POST /api/tasks", h.createTask)
+	mux.HandleFunc("GET /api/tasks/{id}", h.getTask)
+	mux.HandleFunc("PUT /api/tasks/{id}", h.updateTask)
+	mux.HandleFunc("PUT /api/tasks/{id}/status", h.updateTaskStatus)
+	mux.HandleFunc("PUT /api/tasks/{id}/employee-priority", h.updateTaskEmployeePriority)
+	mux.HandleFunc("PUT /api/tasks/{id}/supervisor-priority", h.updateTaskSupervisorPriority)
+	mux.HandleFunc("POST /api/tasks/{id}/comments", h.createTaskComment)
 
 	mux.HandleFunc("GET /api/admin/session", h.adminSession)
 	mux.HandleFunc("POST /api/admin/login", h.adminLogin)

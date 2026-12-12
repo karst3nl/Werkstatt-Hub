@@ -176,6 +176,27 @@ func TestIdeaCreationAndNameSession(t *testing.T) {
 	}
 }
 
+func TestCreateIdeaWithEmployeePriority(t *testing.T) {
+	app := newAuthTestApp(t)
+	employee := app.createUser(t, "Max", database.RoleEmployee)
+
+	body := fmt.Sprintf(`{"title":"Direkt priorisiert","description":"Mit Priorität angelegt.","category":"Allgemein","author_id":%d,"employee_priority":4}`, employee.ID)
+	recorder := app.request(t, http.MethodPost, "/api/ideas", body, nil, "")
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("Idee mit Priorität = %d: %s", recorder.Code, recorder.Body.String())
+	}
+	idea := decodeIdea(t, recorder)
+	if idea.EmployeePriority == nil || *idea.EmployeePriority != 4 {
+		t.Fatalf("Priorität = %+v", idea.EmployeePriority)
+	}
+
+	body = fmt.Sprintf(`{"title":"Ungültig","description":"Ungültige Priorität.","category":"Allgemein","author_id":%d,"employee_priority":99}`, employee.ID)
+	recorder = app.request(t, http.MethodPost, "/api/ideas", body, nil, "")
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("ungültige Priorität = %d, erwartet 400", recorder.Code)
+	}
+}
+
 func TestIdeaCSRFAndNameValidation(t *testing.T) {
 	app := newAuthTestApp(t)
 	employee := app.createUser(t, "Max", database.RoleEmployee)

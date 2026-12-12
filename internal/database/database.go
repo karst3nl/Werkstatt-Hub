@@ -24,7 +24,7 @@ import (
 )
 
 // CurrentSchema ist die Schemaversion, die dieses Binary erwartet.
-const CurrentSchema = 3
+const CurrentSchema = 5
 
 const openConnections = 4
 

@@ -52,12 +52,15 @@ func TestMigrationUpgradeFromVersion1(t *testing.T) {
 	if version != CurrentSchema {
 		t.Fatalf("Schema = %d, erwartet %d", version, CurrentSchema)
 	}
-	var passwordHash string
-	if err = db.QueryRow("SELECT password_hash FROM users WHERE name = 'Alt'").Scan(&passwordHash); err != nil {
+	var passwordHash, employeeType string
+	if err = db.QueryRow("SELECT password_hash, employee_type FROM users WHERE name = 'Alt'").Scan(&passwordHash, &employeeType); err != nil {
 		t.Fatal(err)
 	}
 	if passwordHash != "" {
 		t.Fatalf("Alt hat unerwartet ein Passwort: %q", passwordHash)
+	}
+	if employeeType != string(EmployeeTypeGeselle) {
+		t.Fatalf("Alt hat Mitarbeiterart %q", employeeType)
 	}
 	var sessions int
 	if err = db.QueryRow("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'sessions'").Scan(&sessions); err != nil {

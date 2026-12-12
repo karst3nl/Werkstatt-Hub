@@ -19,10 +19,11 @@ SQLite im lokalen Werkstattnetz – auf einem Linux-Rechner oder Raspberry Pi.
 [Schnellstart](#schnellstart) · [Struktur](#projektstruktur) ·
 [Dokumentation](#dokumentation) · [Roadmap](#roadmap)
 
-> **Stand 0.2.1:** Grundgerüst, Administration und Ideenboard stehen. Dashboard,
-> SQLite-Basis, Migrationen, Admin-Anmeldung, Benutzerverwaltung, Namenssitzung,
-> Signaturen, Audit, Kommentare und beide Prioritäten sind umgesetzt. Als
-> Nächstes folgt das Aufgabenboard.
+> **Stand:** Grundgerüst, Administration, Ideenboard und Aufgabenboard sind im
+> Arbeitsstand umgesetzt. Dashboard, SQLite-Basis, Migrationen, Admin-Anmeldung,
+> Benutzerverwaltung mit Azubi/Geselle/Büro, Namenssitzung, Signaturen, Audit,
+> Kommentare, beide Prioritäten, Aufgaben mit Fälligkeit und Abnahme sind
+> enthalten. Als Nächstes folgt der Werkzeugbestand.
 
 ## Was ist Werkstatt-Hub?
 
@@ -46,8 +47,9 @@ Telemetrie. Alle Daten bleiben in einer SQLite-Datei auf dem eigenen Gerät.
 | SQLite, Migrationen, Sicherung vor Upgrades | ✅ umgesetzt |
 | Benutzerverwaltung und Admin-Anmeldung | ✅ umgesetzt |
 | Gemeinsame Beitragsbasis und Ideenboard | ✅ umgesetzt |
+| Mitarbeiterarten Azubi, Geselle und Büro | ✅ umgesetzt |
+| Aufgabenboard, Erinnerungen und Abnahme | ✅ umgesetzt |
 | Tests, CI, Makefile, Doku | ✅ umgesetzt |
-| Aufgabenboard und Erinnerungen | als Nächstes |
 | Werkzeug, Material, Kummerkasten, Wartung | geplant |
 
 Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
@@ -58,16 +60,19 @@ Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
 
 | Bereich | Was bereits funktioniert |
 | --- | --- |
-| **Dashboard** | Modulübersicht, Systemstatus, Health-Anzeige und lokale Oberfläche |
-| **Administration** | Admin-Anmeldung, Pflicht-Passwortwechsel und Benutzerverwaltung mit Rollen |
-| **Ideenboard** | Ideen anlegen, filtern, kommentieren, priorisieren und Status führen |
+| **Dashboard** | Kennzahlen, Bereiche, letzte Ideen, offene Aufgaben und Systemstatus auf einen Blick |
+| **Administration** | Admin-Anmeldung, Pflicht-Passwortwechsel und Benutzerverwaltung mit Rollen und Mitarbeiterarten |
+| **Ideenboard** | Ideen anlegen, kommentieren, priorisieren und Status führen |
+| **Aufgabenboard** | Aufgaben zuweisen, Kanban-Status führen, Fälligkeiten behalten und signiert abnehmen |
+| **Mitarbeiterarten** | Azubi, Geselle und Büro; Büro-Mitarbeiter handeln als Vorgesetzte |
 | **Beitragsbasis** | Unveränderliche Signaturen, Audit-Log, Kommentare und zwei Prioritäten |
 | **Namenssitzung** | Mitarbeiter und Vorgesetzte wählen ihren Namen ohne Passwort |
 | **Sicherheit** | PBKDF2-SHA256, HttpOnly-/SameSite-Cookies, CSRF-Schutz und signierte Sitzungen |
-| **API** | Health, Dashboard, Ideen, Namenssitzung und geschützte Admin-Endpunkte |
+| **API** | Health, Dashboard, Ideen, Aufgaben, Namenssitzung und geschützte Admin-Endpunkte |
 | **Datenbank** | SQLite im WAL-Modus, Fremdschlüssel, versionierte Migrationen mit Prüfsummen |
 | **Sicherung** | Automatische Integritätsprüfung und Sicherung vor einem Schema-Upgrade |
 | **Frontend** | Eingebettetes HTML, CSS und JavaScript ohne externe Abhängigkeiten |
+| **Oberfläche** | Menüleiste, responsive Seiten und eigene, lokal gestaltete Auswahlfelder |
 | **Betrieb** | Datenverzeichnis außerhalb des Checkouts, systemd-Vorlage, AMD64- und ARM64-Builds |
 | **Qualität** | Go-Tests, Race-Tests, Vet, JavaScript-Syntaxprüfung und Dokumentationslinkprüfung |
 
@@ -80,6 +85,10 @@ Die fachlichen Regeln und der vollständige Anforderungsumfang stehen in
 | Administration | Ideenboard | Idee |
 | --- | --- | --- |
 | [![Admin-Anmeldung](docs/images/admin-login.png)](docs/images/admin-login.png) | [![Ideenboard](docs/images/ideenboard.png)](docs/images/ideenboard.png) | [![Idee mit Prioritäten](docs/images/idee.png)](docs/images/idee.png) |
+
+| Aufgabenboard | Aufgabe |
+| --- | --- |
+| [![Aufgabenboard](docs/images/aufgabenboard.png)](docs/images/aufgabenboard.png) | [![Aufgabe mit Abnahme](docs/images/aufgabe.png)](docs/images/aufgabe.png) |
 
 Weitere Hinweise und Aufnahmedaten: [Screenshots](docs/screenshots.md).
 
@@ -115,8 +124,13 @@ Das Ideenboard liegt unter **http://127.0.0.1:8080/ideas.html**. Dort können
 Mitarbeiter und Vorgesetzte zusätzlich ihren Namen für Kommentare und
 Bewertungen wählen.
 
+Das Aufgabenboard liegt unter **http://127.0.0.1:8080/tasks.html**. Büro-
+Mitarbeiter und Admins erstellen und übernehmen Aufgaben; Mitarbeiter führen
+ihre eigenen Aufgaben und setzen die Mitarbeiter-Priorität.
+
 Details: [Benutzer und Anmeldung](docs/benutzer-und-anmeldung.md) ·
-[Ideenboard](docs/ideenboard.md).
+[Ideenboard](docs/ideenboard.md) ·
+[Aufgabenboard](docs/aufgabenboard.md).
 
 ### Sofort ausprobieren (Release)
 
@@ -186,6 +200,8 @@ sie **außerhalb des Checkouts** unter `~/werkstatt-hub-data/`.
 | – | `WERKSTATT_HUB_SECURE_COOKIES` | `false` | Secure-Flag für Sitzungscookies hinter HTTPS |
 | – | `WERKSTATT_HUB_PRIORITY_MIN` | `1` | Kleinste Prioritätsstufe |
 | – | `WERKSTATT_HUB_PRIORITY_MAX` | `5` | Größte Prioritätsstufe |
+| – | `WERKSTATT_HUB_TIMEZONE` | `Europe/Berlin` | Werkstatt-Zeitzone für Fälligkeiten |
+| – | `WERKSTATT_HUB_REMINDER_DAYS` | `3` | Vorlauf für bald fällige Aufgaben (1–30 Tage) |
 
 ```sh
 go run . -addr 0.0.0.0:8080 -data-dir ~/werkstatt-hub-data
@@ -249,6 +265,7 @@ nicht versioniert werden.
 | Betrieb | [Start, Datenverzeichnis, HTTP-API, systemd](docs/betrieb-und-api.md) |
 | Administration | [Benutzer und Anmeldung](docs/benutzer-und-anmeldung.md) |
 | Ideenboard | [Ideen, Prioritäten, Kommentare und Rechte](docs/ideenboard.md) |
+| Aufgabenboard | [Aufgaben, Fälligkeiten, Status und Abnahme](docs/aufgabenboard.md) |
 | Installation | [Direktstart](docs/einfacher-start.md) · [Raspberry Pi](docs/raspberry-pi.md) |
 | Screenshots | [Aufnahmen und Reproduktion](docs/screenshots.md) |
 | Roadmap | [Reihenfolge der Module](docs/roadmap.md) |
@@ -260,7 +277,7 @@ nicht versioniert werden.
 2. **Benutzerverwaltung, Rollen und Admin-Anmeldung** – erledigt.
 3. **Gemeinsame Beitragsbasis** mit Signaturen, Audit, Kommentaren und Prioritäten – erledigt.
 4. **Ideenboard** – erledigt.
-5. Aufgabenboard mit Erinnerungen und Abnahme.
+5. **Mitarbeiterarten und Aufgabenboard** – erledigt.
 6. Werkzeugbestand, Meldungen und Anschaffungen.
 7. Verbrauchsmaterialien mit Bestandswarnungen.
 8. Kummerkasten.

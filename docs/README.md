@@ -18,6 +18,7 @@ gestartet wird und welche Struktur das Repository hat. Hier stehen die Details.
 | Dokument | Inhalt |
 | --- | --- |
 | [Ideenboard](ideenboard.md) | Ideen, Namenssitzung, Status, Prioritäten, Kommentare und Rechte |
+| [Aufgabenboard](aufgabenboard.md) | Aufgaben, Zuweisung, Fälligkeiten, Status, Prioritäten und Abnahme |
 
 ## Installation und Betrieb
 

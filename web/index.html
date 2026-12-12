@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f3f0">
-  <meta name="description" content="Werkstatt-Hub – lokale Web-App für den Werkstattalltag.">
+  <meta name="description" content="Dashboard von Werkstatt-Hub – alles Wichtige auf einen Blick.">
   <title>Dashboard · Werkstatt-Hub</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/app.css">
@@ -45,10 +45,14 @@
         <small>Lokal im Werkstattnetz</small>
       </span>
     </a>
-    <nav class="breadcrumb" aria-label="Pfad">
-      <a href="/">Start</a>
-      <span class="breadcrumb-sep" aria-hidden="true">/</span>
-      <span aria-current="page">Dashboard</span>
+    <nav class="taskbar-nav" aria-label="Hauptnavigation">
+      <a href="/" aria-current="page">Dashboard</a>
+      <a href="/ideas.html">Ideen</a>
+      <a href="/tasks.html">Aufgaben</a>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Werkzeug</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Material</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Kummerkasten</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Wartung</span>
     </nav>
     <a class="taskbar-action" href="/admin.html">Admin</a>
     <div id="system-pill" class="system-pill" role="status" aria-live="polite">
@@ -57,44 +61,87 @@
     </div>
   </header>
 
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">Alles für den Werkstattalltag.<br><span>An einem Ort.</span></h1>
-      <p class="hero-text">Ideen, Aufgaben, Werkzeug, Verbrauchsmaterial und Wartung – als lokale Web-App auf einem Rechner im Werkstattnetz. Keine Cloud, keine Telemetrie.</p>
-      <div class="next-step">
-        <span class="next-step-label">Nächster Schritt</span>
-        <strong id="next-step">Aufgabenboard und Erinnerungen</strong>
-      </div>
+  <main class="dashboard-main">
+    <h1 class="visually-hidden">Dashboard</h1>
+
+    <div class="dashboard-session">
+      <div id="name-session" class="name-session" aria-live="polite"></div>
+    </div>
+
+    <section class="stats-grid" aria-label="Übersicht">
+      <article class="stat-card">
+        <span class="stat-label">Benutzer</span>
+        <strong id="stat-users">–</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Ideen</span>
+        <strong id="stat-ideas">–</strong>
+        <a href="/ideas.html" class="stat-link">Öffnen</a>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Offene Aufgaben</span>
+        <strong id="stat-tasks">–</strong>
+        <small id="stat-tasks-note">–</small>
+      </article>
+      <article class="stat-card is-planned">
+        <span class="stat-label">Materialwarnungen</span>
+        <strong>–</strong>
+        <small>geplant</small>
+      </article>
+      <article class="stat-card is-planned">
+        <span class="stat-label">Wartung fällig</span>
+        <strong>–</strong>
+        <small>geplant</small>
+      </article>
     </section>
 
-    <section class="modules" aria-labelledby="modules-title">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Bereiche</p>
-          <h2 id="modules-title">Was hier entsteht</h2>
+    <div class="dashboard-grid">
+      <section class="dashboard-card" aria-labelledby="modules-title">
+        <div class="section-head compact-head">
+          <h2 id="modules-title">Bereiche</h2>
+          <span class="section-note">Status auf einen Blick</span>
         </div>
-        <p class="section-note">Die Basis steht. Die Module folgen Schritt für Schritt.</p>
+        <div id="modules" class="module-grid compact" aria-live="polite" aria-busy="true">
+          <p class="loading">Bereiche werden geladen …</p>
+        </div>
+        <noscript>
+          <p class="noscript">Diese Oberfläche benötigt JavaScript. Alle Skripte werden lokal ausgeliefert.</p>
+        </noscript>
+      </section>
+
+      <section class="dashboard-card" aria-labelledby="recent-title">
+        <div class="section-head compact-head">
+          <h2 id="recent-title">Letzte Ideen</h2>
+          <a href="/ideas.html" class="section-link">Alle Ideen</a>
+        </div>
+        <div id="recent-ideas" class="recent-list" aria-live="polite" aria-busy="true">
+          <p class="loading">Ideen werden geladen …</p>
+        </div>
+        <p id="recent-empty" class="empty" hidden>Noch keine Ideen vorhanden.</p>
+      </section>
+    </div>
+
+    <section class="dashboard-card dashboard-tasks" aria-labelledby="dashboard-tasks-title">
+      <div class="section-head compact-head">
+        <h2 id="dashboard-tasks-title">Aufgaben</h2>
+        <a href="/tasks.html" class="section-link">Alle Aufgaben</a>
       </div>
-      <div id="modules" class="module-grid" aria-live="polite" aria-busy="true">
-        <p class="loading">Bereiche werden geladen …</p>
+      <div id="dashboard-tasks" class="recent-list" aria-live="polite" aria-busy="true">
+        <p class="loading">Aufgaben werden geladen …</p>
       </div>
-      <noscript>
-        <p class="noscript">Diese Oberfläche benötigt JavaScript. Alle Skripte werden lokal ausgeliefert.</p>
-      </noscript>
+      <p id="dashboard-tasks-empty" class="empty" hidden>Keine offenen Aufgaben.</p>
     </section>
 
-    <section class="system-card" aria-labelledby="system-title">
-      <div class="section-head">
+    <section class="system-card compact-system" aria-labelledby="system-title">
+      <div class="section-head compact-head">
         <div>
-          <p class="eyebrow">System</p>
-          <h2 id="system-title">Lokaler Betrieb</h2>
+          <h2 id="system-title">System</h2>
         </div>
         <span class="local-badge">ohne Cloud</span>
       </div>
       <dl id="system-details" class="system-details">
         <div><dt>Version</dt><dd id="system-version">…</dd></div>
         <div><dt>Datenbankschema</dt><dd id="system-schema">…</dd></div>
-        <div><dt>Benutzer</dt><dd id="system-users">…</dd></div>
         <div><dt>Laufzeit</dt><dd id="system-uptime">…</dd></div>
         <div class="wide"><dt>Datenbank</dt><dd id="system-database" class="mono">…</dd></div>
       </dl>
@@ -107,6 +154,7 @@
     <p class="footer-links"><a href="/api/health">Health</a><span aria-hidden="true">·</span><a href="/api/dashboard">Dashboard-API</a></p>
   </footer>
 
+  <script src="/js/name-session.js" defer></script>
   <script src="/js/app.js" defer></script>
 </body>
 </html>

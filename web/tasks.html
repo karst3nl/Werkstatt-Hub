@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta name="description" content="Aufgabenboard von Werkstatt-Hub.">
+  <title>Aufgabenboard · Werkstatt-Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/ideas.css">
+  <link rel="stylesheet" href="/css/tasks.css">
+  <link rel="stylesheet" href="/css/select-menu.css">
+</head>
+<body>
+  <header class="taskbar">
+    <a class="brand" href="/" aria-label="Werkstatt-Hub Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15.2 4.8a4.8 4.8 0 0 0-5.9 6.2L4.4 15.9a2.3 2.3 0 0 0 3.3 3.3l4.9-4.9a4.8 4.8 0 0 0 6.2-5.9l-2.9 2.9-2.7-2.7 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>Werkstatt-Hub</strong>
+        <small>Lokal im Werkstattnetz</small>
+      </span>
+    </a>
+    <nav class="taskbar-nav" aria-label="Hauptnavigation">
+      <a href="/">Dashboard</a>
+      <a href="/ideas.html">Ideen</a>
+      <a href="/tasks.html" aria-current="page">Aufgaben</a>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Werkzeug</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Material</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Kummerkasten</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Wartung</span>
+    </nav>
+    <a class="taskbar-action" href="/admin.html">Admin</a>
+    <div class="system-pill is-ok" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Lokal</span>
+    </div>
+  </header>
+
+  <main class="tasks-main">
+    <h1 class="visually-hidden">Aufgabenboard</h1>
+
+    <div class="tasks-toolbar">
+      <div id="name-session" class="name-session" aria-live="polite"></div>
+      <div class="tasks-toolbar-actions">
+        <button id="mine-toggle" class="button secondary" type="button" aria-pressed="false" hidden>Meine Aufgaben</button>
+        <button id="toggle-create" class="button" type="button" hidden>Neue Aufgabe</button>
+      </div>
+    </div>
+
+    <p id="tasks-message" class="status-message" role="status" aria-live="polite" hidden></p>
+
+    <section id="create-panel" class="admin-card" hidden aria-labelledby="create-task-title">
+      <h2 id="create-task-title">Neue Aufgabe</h2>
+      <form id="create-task-form" class="form-grid">
+        <div class="field field-wide">
+          <label for="create-title">Titel</label>
+          <input id="create-title" maxlength="200" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="create-assignee">Zuweisen an</label>
+          <select id="create-assignee" required>
+            <option value="">Bitte wählen</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="create-due">Fällig am</label>
+          <input id="create-due" type="date" required>
+        </div>
+        <div class="field">
+          <label for="create-creator">Ersteller</label>
+          <select id="create-creator" required>
+            <option value="">Bitte wählen</option>
+          </select>
+        </div>
+        <div class="field">
+          <span id="create-priority-label" class="field-label">Vorgesetzten-Priorität</span>
+          <div id="create-priority-picker" class="priority-picker-host" aria-labelledby="create-priority-label"></div>
+        </div>
+        <div class="field field-wide">
+          <label for="create-description">Beschreibung</label>
+          <textarea id="create-description" rows="4" maxlength="5000"></textarea>
+        </div>
+        <div class="form-actions field-wide">
+          <button type="submit" class="button">Aufgabe anlegen</button>
+        </div>
+      </form>
+      <p id="create-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <div id="task-board" class="task-board" aria-live="polite" aria-busy="true">
+      <section class="task-column" data-status="offen" aria-labelledby="column-offen">
+        <header class="task-column-head"><h2 id="column-offen">Offen</h2><span id="count-offen" class="task-count">0</span></header>
+        <div id="tasks-offen" class="task-list"></div>
+      </section>
+      <section class="task-column" data-status="in_arbeit" aria-labelledby="column-in_arbeit">
+        <header class="task-column-head"><h2 id="column-in_arbeit">In Arbeit</h2><span id="count-in_arbeit" class="task-count">0</span></header>
+        <div id="tasks-in_arbeit" class="task-list"></div>
+      </section>
+      <section class="task-column" data-status="zur_kontrolle" aria-labelledby="column-zur_kontrolle">
+        <header class="task-column-head"><h2 id="column-zur_kontrolle">Zur Kontrolle</h2><span id="count-zur_kontrolle" class="task-count">0</span></header>
+        <div id="tasks-zur_kontrolle" class="task-list"></div>
+      </section>
+      <section class="task-column" data-status="erledigt" aria-labelledby="column-erledigt">
+        <header class="task-column-head"><h2 id="column-erledigt">Erledigt</h2><span id="count-erledigt" class="task-count">0</span></header>
+        <div id="tasks-erledigt" class="task-list"></div>
+      </section>
+    </div>
+    <p id="tasks-empty" class="empty" hidden>Keine Aufgaben vorhanden.</p>
+    <p id="tasks-error" class="error" role="alert" hidden></p>
+  </main>
+
+  <script src="/js/priorities.js" defer></script>
+  <script src="/js/name-session.js" defer></script>
+  <script src="/js/select-menu.js" defer></script>
+  <script src="/js/tasks.js" defer></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 # Benutzer und Anmeldung
 
 Werkstatt-Hub hat eine passwortgeschützte Administration. Mitarbeiter und
-Vorgesetzte benötigen für das Ideenboard kein Passwort: Dort wählen sie ihren
-Namen für Kommentare, Bewertungen und Bearbeitungen. Die Administration bleibt
-dem Passwort-Login vorbehalten.
+Vorgesetzte benötigen für Ideenboard und Aufgabenboard kein Passwort: Dort
+wählen sie ihren Namen für Kommentare, Bewertungen, Aufgaben und
+Bearbeitungen. Die Administration bleibt dem Passwort-Login vorbehalten.
 
 ![Admin-Anmeldung](images/admin-login.png)
 
@@ -56,10 +56,12 @@ Benutzers werden beendet.
 
 ## Namenssitzung für Mitarbeiter und Vorgesetzte
 
-Auf dem Ideenboard gibt es oben die Auswahl **Name wählen**. Damit wählen
-Mitarbeiter und Vorgesetzte ihren eigenen Namen ohne Passwort.
+Auf Ideenboard und Aufgabenboard gibt es oben die Auswahl **Name wählen**.
+Damit wählen Mitarbeiter und Vorgesetzte ihren eigenen Namen ohne Passwort.
 
-- Die Namenssitzung gilt für Kommentare, Bewertungen und Bearbeitungen.
+- Die Namenssitzung gilt für Kommentare, Bewertungen, Aufgaben und
+  Bearbeitungen.
+- Auf dem Dashboard blendet sie **Meine Aufgaben** ein.
 - Sie ist keine Admin-Anmeldung und gewährt keine Admin-Rechte.
 - Admins werden in der Namensauswahl nicht angeboten; sie nutzen ihren
   Passwortzugang.
@@ -76,25 +78,46 @@ für neue Benutzer.
 
 | Rolle | Anzeige | Passwort |
 | --- | --- | --- |
-| Mitarbeiter | Mitarbeiter | nein, spätere Namenssitzung |
-| Vorgesetzter | Vorgesetzter | nein, spätere Namenssitzung |
+| Mitarbeiter | Mitarbeiter | nein, Namenssitzung |
+| Vorgesetzter | Vorgesetzter (Büro) | nein, Namenssitzung |
 | Admin | Admin | ja, Passwort und Pflichtwechsel |
+
+### Mitarbeiterarten
+
+Zusätzlich zur Rolle trägt jeder Benutzer eine **Art**:
+
+| Art | Bedeutung | Rolle |
+| --- | --- | --- |
+| **Azubi** | Auszubildender Mitarbeiter | Mitarbeiter |
+| **Geselle** | Mitarbeiter mit abgeschlossener Ausbildung | Mitarbeiter |
+| **Büro** | Büro-Mitarbeiter, entscheidet über Prioritäten und Aufgaben | Vorgesetzter oder Admin |
+
+Büro-Mitarbeiter sind die Vorgesetzten im Sinne der Fachregeln. Sie erstellen
+und bearbeiten Aufgaben, setzen die Vorgesetzten-Priorität und nehmen Aufgaben
+ab. Azubis und Gesellen sind Mitarbeiter: Sie bearbeiten ihre eigenen Aufgaben
+und setzen die Mitarbeiter-Priorität.
+
+Die Art wird beim Anlegen und Bearbeiten im Feld **Art** gewählt. Bei der Rolle
+**Mitarbeiter** stehen Azubi und Geselle zur Wahl, bei Vorgesetzter und Admin
+ist die Art automatisch **Büro**. Wird ein Mitarbeiter zum Vorgesetzten
+befördert, wechselt die Art auf Büro.
 
 ### Benutzer anlegen
 
 1. Name eingeben.
 2. Rolle wählen.
-3. Bei **Admin** ein temporäres Passwort eingeben oder **Generieren** wählen.
-4. **Benutzer anlegen**.
+3. Art wählen (bei Mitarbeitern Azubi oder Geselle, sonst Büro).
+4. Bei **Admin** ein temporäres Passwort eingeben oder **Generieren** wählen.
+5. **Benutzer anlegen**.
 
 Das temporäre Passwort wird einmalig angezeigt. Der neue Admin muss es bei der
 ersten Anmeldung ändern.
 
 ### Benutzer bearbeiten
 
-Über **Bearbeiten** lassen sich Name, Rolle und Aktivstatus ändern. Bei Admins
-kann zusätzlich ein neues temporäres Passwort gesetzt werden. Ein neues Passwort
-beendet alle Sitzungen dieses Benutzers.
+Über **Bearbeiten** lassen sich Name, Rolle, Art und Aktivstatus ändern. Bei
+Admins kann zusätzlich ein neues temporäres Passwort gesetzt werden. Ein neues
+Passwort beendet alle Sitzungen dieses Benutzers.
 
 Wird ein Admin zu Mitarbeiter oder Vorgesetzter heruntergestuft, wird sein
 Passwort entfernt. Die Person nutzt danach die spätere Namenssitzung.

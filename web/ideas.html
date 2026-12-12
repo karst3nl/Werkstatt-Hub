@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/admin.css">
   <link rel="stylesheet" href="/css/ideas.css">
+  <link rel="stylesheet" href="/css/select-menu.css">
 </head>
 <body>
   <header class="taskbar">
@@ -22,10 +23,14 @@
         <small>Lokal im Werkstattnetz</small>
       </span>
     </a>
-    <nav class="breadcrumb" aria-label="Pfad">
-      <a href="/">Start</a>
-      <span class="breadcrumb-sep" aria-hidden="true">/</span>
-      <span aria-current="page">Ideenboard</span>
+    <nav class="taskbar-nav" aria-label="Hauptnavigation">
+      <a href="/">Dashboard</a>
+      <a href="/ideas.html" aria-current="page">Ideen</a>
+      <a href="/tasks.html">Aufgaben</a>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Werkzeug</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Material</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Kummerkasten</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Wartung</span>
     </nav>
     <a class="taskbar-action" href="/admin.html">Admin</a>
     <div class="system-pill is-ok" role="status" aria-live="polite">
@@ -62,6 +67,11 @@
             <option value="">Bitte wählen</option>
           </select>
         </div>
+        <div class="field">
+          <span id="create-priority-label" class="field-label">Mitarbeiter-Priorität</span>
+          <div id="create-priority-picker" class="priority-picker-host" aria-labelledby="create-priority-label"></div>
+          <input id="create-priority" type="hidden" value="">
+        </div>
         <div class="field field-wide">
           <label for="create-description">Beschreibung</label>
           <textarea id="create-description" rows="5" maxlength="10000" required></textarea>
@@ -73,66 +83,19 @@
       <p id="create-error" class="error" role="alert" hidden></p>
     </section>
 
-    <section class="admin-card" aria-labelledby="filter-title">
-      <h2 id="filter-title">Filter</h2>
-      <form id="filter-form" class="filter-grid">
-        <div class="field">
-          <label for="filter-category">Kategorie</label>
-          <select id="filter-category">
-            <option value="">Alle</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="filter-status">Status</label>
-          <select id="filter-status">
-            <option value="">Alle</option>
-            <option value="neu">Neu</option>
-            <option value="in_pruefung">In Prüfung</option>
-            <option value="geplant">Geplant</option>
-            <option value="umgesetzt">Umgesetzt</option>
-            <option value="abgelehnt">Abgelehnt</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="filter-employee">Mitarbeiter-Prio</label>
-          <select id="filter-employee">
-            <option value="">Alle</option>
-            <option value="none">Noch nicht gesetzt</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="filter-supervisor">Vorgesetzten-Prio</label>
-          <select id="filter-supervisor">
-            <option value="">Alle</option>
-            <option value="none">Noch nicht gesetzt</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="filter-sort">Sortierung</label>
-          <select id="filter-sort">
-            <option value="updated">Zuletzt geändert</option>
-            <option value="created">Neueste</option>
-            <option value="employee_priority">Mitarbeiter-Priorität</option>
-            <option value="supervisor_priority">Vorgesetzten-Priorität</option>
-          </select>
-        </div>
-        <label class="check-row filter-check" for="filter-deviation">
-          <input id="filter-deviation" type="checkbox"> Starke Abweichung
-        </label>
-        <div class="form-actions field-wide">
-          <button id="reset-filters" type="button" class="button secondary">Zurücksetzen</button>
-          <button type="submit" class="button">Anwenden</button>
-        </div>
-      </form>
-    </section>
+    <div class="ideas-list-head">
+      <h2>Ideen</h2>
+      <span id="ideas-count" class="ideas-count"></span>
+    </div>
 
     <div id="ideas-list" class="idea-grid" aria-live="polite" aria-busy="true"></div>
-    <p id="ideas-empty" class="empty" hidden>Keine Ideen gefunden.</p>
+    <p id="ideas-empty" class="empty" hidden>Noch keine Ideen vorhanden.</p>
     <p id="ideas-error" class="error" role="alert" hidden></p>
   </main>
 
   <script src="/js/priorities.js" defer></script>
   <script src="/js/name-session.js" defer></script>
+  <script src="/js/select-menu.js" defer></script>
   <script src="/js/ideas.js" defer></script>
 </body>
 </html>

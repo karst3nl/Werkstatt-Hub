@@ -32,10 +32,11 @@ type ideaListResponse struct {
 }
 
 type createIdeaRequest struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Category    string `json:"category"`
-	AuthorID    int64  `json:"author_id"`
+	Title            string `json:"title"`
+	Description      string `json:"description"`
+	Category         string `json:"category"`
+	AuthorID         int64  `json:"author_id"`
+	EmployeePriority *int   `json:"employee_priority"`
 }
 
 type updateIdeaRequest struct {
@@ -132,9 +133,15 @@ func (h *Handler) createIdea(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &request) {
 		return
 	}
+	if request.EmployeePriority != nil && !h.priorityScale.Contains(*request.EmployeePriority) {
+		writeError(w, http.StatusBadRequest, "invalid",
+			"Priorität muss zwischen "+strconv.Itoa(h.priorityScale.Min)+" und "+strconv.Itoa(h.priorityScale.Max)+" liegen.")
+		return
+	}
 	idea, err := h.store.CreateIdea(r.Context(), database.CreateIdeaInput{
 		Title: request.Title, Description: request.Description,
 		Category: request.Category, AuthorID: request.AuthorID,
+		EmployeePriority: request.EmployeePriority,
 	})
 	if err != nil {
 		writeIdeaError(w, err)

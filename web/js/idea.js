@@ -8,6 +8,8 @@ const ideaState = {
   scale: { min: 1, max: 5 },
 };
 
+const priorityPickers = { employee: null, supervisor: null };
+
 const $ = (id) => document.getElementById(id);
 
 async function request(path, options = {}) {
@@ -70,19 +72,29 @@ function statusBadge(idea) {
   return node('span', `badge status-badge status-${idea.status}`, idea.status_label);
 }
 
-function populatePrioritySelect(select, value, scale) {
-  select.replaceChildren();
-  const none = document.createElement('option');
-  none.value = '';
-  none.textContent = 'Noch nicht gesetzt';
-  select.append(none);
-  for (let current = scale.min; current <= scale.max; current += 1) {
-    const option = document.createElement('option');
-    option.value = String(current);
-    option.textContent = String(current);
-    select.append(option);
+function initPriorityPickers() {
+  const idea = ideaState.idea;
+  if (!idea) return;
+
+  if (!priorityPickers.employee) {
+    priorityPickers.employee = window.priorities.picker($('employee-priority-picker'), {
+      scale: ideaState.scale,
+      label: 'Mitarbeiter-Priorität',
+    });
+  } else {
+    priorityPickers.employee.setScale(ideaState.scale);
   }
-  select.value = value == null ? '' : String(value);
+  priorityPickers.employee.setValue(idea.employee_priority);
+
+  if (!priorityPickers.supervisor) {
+    priorityPickers.supervisor = window.priorities.picker($('supervisor-priority-picker'), {
+      scale: ideaState.scale,
+      label: 'Vorgesetzten-Priorität',
+    });
+  } else {
+    priorityPickers.supervisor.setScale(ideaState.scale);
+  }
+  priorityPickers.supervisor.setValue(idea.supervisor_priority);
 }
 
 function renderContent() {
@@ -158,8 +170,7 @@ function render() {
   $('priority-panel').hidden = !showPriority;
   $('employee-priority-row').hidden = !ideaState.can.employee_priority;
   $('supervisor-priority-row').hidden = !ideaState.can.supervisor_priority;
-  populatePrioritySelect($('employee-priority-select'), idea.employee_priority, ideaState.scale);
-  populatePrioritySelect($('supervisor-priority-select'), idea.supervisor_priority, ideaState.scale);
+  initPriorityPickers();
 
   $('comment-form').hidden = !ideaState.can.comment;
   $('comment-hint').hidden = ideaState.can.comment;
@@ -213,9 +224,9 @@ $('edit-form').addEventListener('submit', async (event) => {
 
 async function savePriority(kind) {
   const employee = kind === 'employee';
-  const select = $(employee ? 'employee-priority-select' : 'supervisor-priority-select');
+  const picker = priorityPickers[employee ? 'employee' : 'supervisor'];
   const button = $(employee ? 'save-employee-priority' : 'save-supervisor-priority');
-  const value = select.value === '' ? null : Number(select.value);
+  const value = picker ? picker.getValue() : null;
   button.disabled = true;
   setError($('priority-error'), '');
   try {

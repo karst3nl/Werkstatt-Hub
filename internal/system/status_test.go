@@ -94,6 +94,37 @@ func TestPriorityScaleFromEnv(t *testing.T) {
 	}
 }
 
+func TestLocationAndReminderDays(t *testing.T) {
+	t.Setenv(TimezoneEnvironment, "")
+	t.Setenv(ReminderDaysEnvironment, "")
+	location, err := Location()
+	if err != nil || location.String() != "Europe/Berlin" {
+		t.Fatalf("Standard-Zeitzone = %v, %v", location, err)
+	}
+	if days, err := ReminderDays(); err != nil || days != 3 {
+		t.Fatalf("Standard-Erinnerungstage = %d, %v", days, err)
+	}
+	t.Setenv(TimezoneEnvironment, "Europe/Vienna")
+	t.Setenv(ReminderDaysEnvironment, "7")
+	location, err = Location()
+	if err != nil || location.String() != "Europe/Vienna" {
+		t.Fatalf("Zeitzone = %v, %v", location, err)
+	}
+	if days, err := ReminderDays(); err != nil || days != 7 {
+		t.Fatalf("Erinnerungstage = %d, %v", days, err)
+	}
+	for _, value := range []string{"0", "31", "x"} {
+		t.Setenv(ReminderDaysEnvironment, value)
+		if _, err := ReminderDays(); err == nil {
+			t.Fatalf("%q wurde akzeptiert", value)
+		}
+	}
+	t.Setenv(TimezoneEnvironment, "Nirgendwo/Unbekannt")
+	if _, err := Location(); err == nil {
+		t.Fatal("ungültige Zeitzone wurde akzeptiert")
+	}
+}
+
 func TestDefaultDataDirUsesHome(t *testing.T) {
 	home, err := os.UserHomeDir()
 	if err != nil {

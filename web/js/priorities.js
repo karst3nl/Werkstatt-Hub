@@ -58,5 +58,93 @@
     return Math.abs(first - second) >= Math.floor((scale.max - scale.min) / 2) + 1;
   }
 
-  window.priorities = { render, strongDeviation, level };
+  function valueForLevel(displayLevel, scale) {
+    if (scale.max <= scale.min) return scale.min;
+    return Math.round(scale.min + ((scale.max - scale.min) * (displayLevel - 1)) / 4);
+  }
+
+  function picker(host, options = {}) {
+    let scale = options.scale || { min: 1, max: 5 };
+    let value = options.value == null ? null : Number(options.value);
+    let preview = null;
+    const label = options.label || 'Priorität';
+
+    host.replaceChildren();
+    const bar = document.createElement('div');
+    bar.className = 'priority-picker';
+    bar.setAttribute('role', 'group');
+
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'priority-picker-clear';
+    clear.textContent = 'Noch nicht gesetzt';
+
+    const buttons = [];
+    for (let index = 1; index <= 5; index += 1) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'priority-picker-wrench';
+      button.setAttribute('aria-label', `${label}: Stufe ${index} von 5`);
+      button.append(wrench());
+      button.addEventListener('mouseenter', () => {
+        preview = index;
+        paint();
+      });
+      button.addEventListener('mouseleave', () => {
+        preview = null;
+        paint();
+      });
+      button.addEventListener('focus', () => {
+        preview = index;
+        paint();
+      });
+      button.addEventListener('blur', () => {
+        preview = null;
+        paint();
+      });
+      button.addEventListener('click', () => setValue(valueForLevel(index, scale)));
+      bar.append(button);
+      buttons.push(button);
+    }
+
+    host.append(bar, clear);
+    clear.addEventListener('click', () => setValue(null));
+
+    function paint() {
+      const selected = value == null ? 0 : level(value, scale);
+      const shown = preview == null ? selected : preview;
+      buttons.forEach((button, index) => {
+        const current = index + 1;
+        button.classList.toggle('is-filled', current <= shown);
+        button.classList.toggle(`level-${current}`, current <= shown);
+        button.setAttribute('aria-pressed', current === selected ? 'true' : 'false');
+      });
+      clear.classList.toggle('is-active', value == null);
+      clear.textContent = value == null ? 'Noch nicht gesetzt' : 'Zurücksetzen';
+      bar.setAttribute('aria-label', value == null
+        ? `${label}: Noch nicht gesetzt`
+        : `${label}: ${value} von ${scale.max}`);
+    }
+
+    function setValue(next) {
+      value = next == null ? null : Number(next);
+      preview = null;
+      paint();
+      if (options.onChange) options.onChange(value);
+    }
+
+    function setScale(next) {
+      scale = next || scale;
+      if (value != null && !(value >= scale.min && value <= scale.max)) {
+        value = null;
+        if (options.onChange) options.onChange(null);
+      }
+      paint();
+    }
+
+    paint();
+    return { getValue: () => value, setValue, setScale };
+  }
+
+  window.priorities = { render, strongDeviation, level, valueForLevel, picker };
 })();

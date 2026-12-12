@@ -56,11 +56,69 @@ func TestEnsureAdminBootstrap(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Anmeldung mit Startpasswort: %v", err)
 	}
-	if user.Role != RoleAdmin || !user.MustChangePassword {
+	if user.Role != RoleAdmin || !user.MustChangePassword || user.EmployeeType != EmployeeTypeBuero {
 		t.Fatalf("unerwarteter Benutzer: %+v", user)
 	}
 	if _, err = store.AuthenticateAdmin(context.Background(), "admin", "falsch"); !errors.Is(err, ErrInvalidCredentials) {
 		t.Fatalf("falsches Passwort: %v", err)
+	}
+}
+
+func TestEmployeeTypes(t *testing.T) {
+	store := newTestStore(t)
+	admin, _ := bootstrapAdmin(t, store)
+	if admin.EmployeeType != EmployeeTypeBuero || admin.EmployeeTypeLabel != "Büro" {
+		t.Fatalf("Admin-Art = %+v", admin)
+	}
+	ctx := context.Background()
+
+	azubi, err := store.CreateUser(ctx, admin.ID, CreateUserInput{
+		Name: "Azubi", Role: RoleEmployee, EmployeeType: EmployeeTypeAzubi,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if azubi.EmployeeType != EmployeeTypeAzubi || azubi.EmployeeTypeLabel != "Azubi" {
+		t.Fatalf("Azubi-Art = %+v", azubi)
+	}
+	geselle, err := store.CreateUser(ctx, admin.ID, CreateUserInput{Name: "Geselle", Role: RoleEmployee})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if geselle.EmployeeType != EmployeeTypeGeselle {
+		t.Fatalf("Standard-Art = %+v", geselle)
+	}
+	supervisor, err := store.CreateUser(ctx, admin.ID, CreateUserInput{
+		Name: "Büro", Role: RoleSupervisor, EmployeeType: EmployeeTypeAzubi,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if supervisor.EmployeeType != EmployeeTypeBuero {
+		t.Fatalf("Vorgesetzten-Art = %+v", supervisor)
+	}
+	updated, err := store.UpdateUser(ctx, admin.ID, azubi.ID, UpdateUserInput{
+		Name: azubi.Name, Role: RoleEmployee, EmployeeType: EmployeeTypeGeselle, Active: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.EmployeeType != EmployeeTypeGeselle {
+		t.Fatalf("geänderte Art = %+v", updated)
+	}
+	promoted, err := store.UpdateUser(ctx, admin.ID, azubi.ID, UpdateUserInput{
+		Name: azubi.Name, Role: RoleSupervisor, EmployeeType: EmployeeTypeGeselle, Active: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if promoted.EmployeeType != EmployeeTypeBuero {
+		t.Fatalf("Beförderung = %+v", promoted)
+	}
+	if _, err = store.CreateUser(ctx, admin.ID, CreateUserInput{
+		Name: "Falsch", Role: RoleEmployee, EmployeeType: EmployeeTypeBuero,
+	}); !errors.Is(err, ErrValidation) {
+		t.Fatalf("ungültige Mitarbeiterart: %v", err)
 	}
 }
 

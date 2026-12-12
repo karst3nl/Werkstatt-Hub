@@ -26,7 +26,40 @@ const (
 	PriorityMinEnvironment = "WERKSTATT_HUB_PRIORITY_MIN"
 	// PriorityMaxEnvironment legt die größte Prioritätsstufe fest.
 	PriorityMaxEnvironment = "WERKSTATT_HUB_PRIORITY_MAX"
+	// TimezoneEnvironment legt die Werkstatt-Zeitzone fest.
+	TimezoneEnvironment = "WERKSTATT_HUB_TIMEZONE"
+	// ReminderDaysEnvironment legt den Vorlauf für bald fällige Aufgaben fest.
+	ReminderDaysEnvironment = "WERKSTATT_HUB_REMINDER_DAYS"
 )
+
+// Location liest die Werkstatt-Zeitzone. Standard ist Europe/Berlin.
+func Location() (*time.Location, error) {
+	value := strings.TrimSpace(os.Getenv(TimezoneEnvironment))
+	if value == "" {
+		value = "Europe/Berlin"
+	}
+	location, err := time.LoadLocation(value)
+	if err != nil {
+		return nil, fmt.Errorf("%s ist keine gültige Zeitzone: %w", TimezoneEnvironment, err)
+	}
+	return location, nil
+}
+
+// ReminderDays liest den Vorlauf für bald fällige Aufgaben. Standard sind 3 Tage.
+func ReminderDays() (int, error) {
+	value := strings.TrimSpace(os.Getenv(ReminderDaysEnvironment))
+	if value == "" {
+		return 3, nil
+	}
+	days, err := strconv.Atoi(value)
+	if err != nil {
+		return 0, fmt.Errorf("%s ist keine Zahl: %w", ReminderDaysEnvironment, err)
+	}
+	if days < 1 || days > 30 {
+		return 0, fmt.Errorf("%s muss zwischen 1 und 30 liegen", ReminderDaysEnvironment)
+	}
+	return days, nil
+}
 
 // PriorityScale beschreibt die gemeinsame Skala beider Prioritäten.
 type PriorityScale struct {

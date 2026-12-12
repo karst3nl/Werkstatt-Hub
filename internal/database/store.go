@@ -19,6 +19,8 @@ var (
 	ErrLastAdmin          = errors.New("letzter aktiver Admin")
 	ErrForbidden          = errors.New("keine Berechtigung")
 	ErrVersionConflict    = errors.New("veraltete Version")
+	ErrTaskCompleted      = errors.New("Aufgabe ist erledigt")
+	ErrInvalidStatus      = errors.New("ungültiger Statuswechsel")
 	ErrSelfProtection     = errors.New("eigenes Konto geschützt")
 	ErrPasswordRequired   = errors.New("Passwort erforderlich")
 )

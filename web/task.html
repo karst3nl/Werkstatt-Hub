@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta name="description" content="Aufgabe in Werkstatt-Hub.">
+  <title>Aufgabe · Werkstatt-Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/ideas.css">
+  <link rel="stylesheet" href="/css/tasks.css">
+  <link rel="stylesheet" href="/css/select-menu.css">
+</head>
+<body>
+  <header class="taskbar">
+    <a class="brand" href="/" aria-label="Werkstatt-Hub Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15.2 4.8a4.8 4.8 0 0 0-5.9 6.2L4.4 15.9a2.3 2.3 0 0 0 3.3 3.3l4.9-4.9a4.8 4.8 0 0 0 6.2-5.9l-2.9 2.9-2.7-2.7 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>Werkstatt-Hub</strong>
+        <small>Lokal im Werkstattnetz</small>
+      </span>
+    </a>
+    <nav class="taskbar-nav" aria-label="Hauptnavigation">
+      <a href="/">Dashboard</a>
+      <a href="/ideas.html">Ideen</a>
+      <a href="/tasks.html" aria-current="page">Aufgaben</a>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Werkzeug</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Material</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Kummerkasten</span>
+      <span class="taskbar-nav-item is-planned" aria-disabled="true" title="Geplant">Wartung</span>
+    </nav>
+    <a class="taskbar-action" href="/admin.html">Admin</a>
+    <div class="system-pill is-ok" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Lokal</span>
+    </div>
+  </header>
+
+  <main class="ideas-main">
+    <div class="ideas-toolbar">
+      <div id="name-session" class="name-session" aria-live="polite"></div>
+      <a href="/tasks.html" class="button secondary">Zurück zum Aufgabenboard</a>
+    </div>
+
+    <p id="detail-message" class="status-message" role="status" aria-live="polite" hidden></p>
+    <p id="detail-error" class="error" role="alert" hidden></p>
+
+    <article id="task-detail" class="admin-card idea-detail" aria-busy="true">
+      <div id="task-content"></div>
+    </article>
+
+    <section id="status-panel" class="admin-card" hidden aria-labelledby="status-title">
+      <h2 id="status-title">Status</h2>
+      <div id="status-actions" class="status-actions"></div>
+      <p id="status-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="priority-panel" class="admin-card" hidden aria-labelledby="priority-title">
+      <h2 id="priority-title">Prioritäten</h2>
+      <div class="priority-editor">
+        <div id="employee-priority-row" class="priority-editor-row">
+          <span class="priority-label">Mitarbeiter-Priorität</span>
+          <div class="priority-controls">
+            <div id="employee-priority-picker" class="priority-picker-host"></div>
+            <button id="save-employee-priority" class="button small" type="button">Speichern</button>
+          </div>
+        </div>
+        <div id="supervisor-priority-row" class="priority-editor-row">
+          <span class="priority-label">Vorgesetzten-Priorität</span>
+          <div class="priority-controls">
+            <div id="supervisor-priority-picker" class="priority-picker-host"></div>
+            <button id="save-supervisor-priority" class="button small" type="button">Speichern</button>
+          </div>
+        </div>
+      </div>
+      <p id="priority-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="edit-panel" class="admin-card" hidden aria-labelledby="edit-title">
+      <h2 id="edit-title">Aufgabe bearbeiten</h2>
+      <form id="edit-form" class="form-grid">
+        <div class="field field-wide">
+          <label for="edit-title-input">Titel</label>
+          <input id="edit-title-input" maxlength="200" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="edit-assignee">Zuweisen an</label>
+          <select id="edit-assignee" required>
+            <option value="">Bitte wählen</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="edit-due">Fällig am</label>
+          <input id="edit-due" type="date" required>
+        </div>
+        <div class="field field-wide">
+          <label for="edit-description">Beschreibung</label>
+          <textarea id="edit-description" rows="5" maxlength="5000"></textarea>
+        </div>
+        <div class="form-actions field-wide">
+          <button type="submit" class="button">Speichern</button>
+        </div>
+      </form>
+      <p id="edit-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="admin-card" aria-labelledby="comments-title">
+      <h2 id="comments-title">Kommentare</h2>
+      <div id="comments-list" class="comment-list"></div>
+      <p id="comments-empty" class="empty" hidden>Noch keine Kommentare.</p>
+      <form id="comment-form" class="comment-form" hidden>
+        <label for="comment-body">Neuer Kommentar</label>
+        <textarea id="comment-body" rows="3" maxlength="2000" required></textarea>
+        <div class="form-actions">
+          <button type="submit" class="button">Kommentar senden</button>
+        </div>
+      </form>
+      <p id="comment-hint" class="hint" hidden>Zum Kommentieren bitte oben einen Namen wählen.</p>
+      <p id="comment-error" class="error" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <script src="/js/priorities.js" defer></script>
+  <script src="/js/name-session.js" defer></script>
+  <script src="/js/select-menu.js" defer></script>
+  <script src="/js/task.js" defer></script>
+</body>
+</html>
