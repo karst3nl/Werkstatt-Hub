@@ -252,6 +252,8 @@ Admin).
   Benutzerverwaltung, optionale Namenssitzung, gemeinsame Beitragsbasis mit
   Signaturen, Audit, Kommentaren und zwei Prioritäten sowie das Ideenboard mit
   Filtern, Detailseite, Rechten und Versionsprüfung. Migrationen 002 und 003.
+- **0.2.1 – AGPLv3:** Projektlizenz von MIT auf die GNU Affero General Public
+  License v3.0 geändert. Die Lizenzen der Drittkomponenten bleiben unverändert.
 - **Setup-Vereinfachung:** `scripts/test-local.sh` baut und startet direkt aus
   dem lokalen Checkout, `scripts/test-werkstatt-hub.sh` startet eine löschbare
   Testumgebung aus dem Release und `scripts/install-werkstatt-hub.sh`

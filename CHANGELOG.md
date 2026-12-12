@@ -12,12 +12,17 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
 - Werkzeugbestand, Verbrauchsmaterialien, Kummerkasten und Werkstattwartung
 - Weitere Fachmodule gemäß [Roadmap](docs/roadmap.md)
 
-## [0.2.0] – 2026-12-11
+## [0.2.1] – 2026-12-12
 
 ### Geändert
 
 - Projektlizenz von MIT auf die GNU Affero General Public License v3.0
   geändert. Drittkomponenten behalten ihre jeweiligen Lizenzen.
+
+## [0.2.0] – 2026-12-11
+
+### Geändert
+
 - Standard-Datenverzeichnis ist jetzt `~/werkstatt-hub-data` statt eines
   relativen Pfads neben dem Checkout.
 - README und Direktstart führen zuerst den Ein-Befehl-Teststart und die

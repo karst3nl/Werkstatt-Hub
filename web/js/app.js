@@ -115,7 +115,7 @@ async function loadDashboard() {
 }
 
 renderModules(INITIAL_MODULES);
-setText(fields.version, 'v0.2.0');
+setText(fields.version, 'v0.2.1');
 setText(fields.schema, '1');
 setText(fields.users, '0');
 setText(fields.uptime, '–');

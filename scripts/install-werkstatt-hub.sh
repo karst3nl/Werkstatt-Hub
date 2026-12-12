@@ -32,7 +32,7 @@ EOF
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --version)
-      [[ $# -ge 2 ]] || { echo "--version benötigt einen Tag, z. B. v0.2.0" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "--version benötigt einen Tag, z. B. v0.2.1" >&2; exit 1; }
       VERSION="$2"
       shift 2
       ;;

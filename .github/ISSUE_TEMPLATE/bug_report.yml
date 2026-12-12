@@ -52,7 +52,7 @@ body:
     attributes:
       label: Version
       description: Angezeigte Version, z. B. aus der Fußzeile oder `./werkstatt-hub -version`.
-      placeholder: v0.2.0
+      placeholder: v0.2.1
     validations:
       required: true
 

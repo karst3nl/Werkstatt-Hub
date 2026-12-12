@@ -19,7 +19,7 @@ SQLite im lokalen Werkstattnetz – auf einem Linux-Rechner oder Raspberry Pi.
 [Schnellstart](#schnellstart) · [Struktur](#projektstruktur) ·
 [Dokumentation](#dokumentation) · [Roadmap](#roadmap)
 
-> **Stand 0.2.0:** Grundgerüst, Administration und Ideenboard stehen. Dashboard,
+> **Stand 0.2.1:** Grundgerüst, Administration und Ideenboard stehen. Dashboard,
 > SQLite-Basis, Migrationen, Admin-Anmeldung, Benutzerverwaltung, Namenssitzung,
 > Signaturen, Audit, Kommentare und beide Prioritäten sind umgesetzt. Als
 > Nächstes folgt das Aufgabenboard.

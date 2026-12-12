@@ -8,7 +8,7 @@ ohne Cloud, ohne Abo und ohne Telemetrie.
 
 ![Dashboard mit dem aktuellen Grundgerüst](https://raw.githubusercontent.com/karst3nl/Werkstatt-Hub/main/docs/images/startseite.png)
 
-**Aktuelle Version:** [v0.2.0](https://github.com/karst3nl/Werkstatt-Hub/releases/tag/v0.2.0) ·
+**Aktuelle Version:** [v0.2.1](https://github.com/karst3nl/Werkstatt-Hub/releases/tag/v0.2.1) ·
 [Repository](https://github.com/karst3nl/Werkstatt-Hub) ·
 [Issues](https://github.com/karst3nl/Werkstatt-Hub/issues) ·
 [README](https://github.com/karst3nl/Werkstatt-Hub#readme)

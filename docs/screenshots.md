@@ -6,7 +6,7 @@ Kunden-, Fahrzeug- oder Zugangsdaten enthalten.
 
 ## Aufnahmestand
 
-- App-Version: **v0.2.0**
+- App-Version: **v0.2.1**
 - Desktop: **1440 × 1300**
 - Mobil: **390 × 1100**
 - Firefox im Headless-Modus, reduzierte Bewegung aktiviert
@@ -26,7 +26,7 @@ Kunden-, Fahrzeug- oder Zugangsdaten enthalten.
 1. Server mit einem frischen Testdatenordner starten:
 
    ```sh
-   go build -trimpath -ldflags "-X main.version=v0.2.0" -o /tmp/werkstatt-hub-shot .
+   go build -trimpath -ldflags "-X main.version=v0.2.1" -o /tmp/werkstatt-hub-shot .
    /tmp/werkstatt-hub-shot -addr 127.0.0.1:18081 -data-dir /tmp/werkstatt-hub-shot-data
    ```
 
