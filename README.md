@@ -11,7 +11,7 @@ SQLite im lokalen Werkstattnetz – auf einem Linux-Rechner oder Raspberry Pi.
 [![Go](https://img.shields.io/badge/Go-%E2%89%A51.26-00ADD8)](go.mod)
 [![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57)](docs/architektur.md)
 [![Linux](https://img.shields.io/badge/Linux-AMD64%20%7C%20ARM64-555)](docs/betrieb-und-api.md)
-[![Lizenz](https://img.shields.io/badge/Lizenz-MIT-2ea44f)](LICENSE)
+[![Lizenz](https://img.shields.io/badge/Lizenz-AGPLv3-2ea44f)](LICENSE)
 
 [![Dashboard von Werkstatt-Hub](docs/images/startseite.png)](docs/images/startseite.png)
 
@@ -279,5 +279,11 @@ Sicherheitslücken bitte vertraulich über [SECURITY.md](SECURITY.md) melden.
 
 ## Lizenz
 
-[MIT-Lizenz](LICENSE) – kommerzielle Nutzung, Änderung und Weitergabe erlaubt.
+[GNU Affero General Public License v3.0](LICENSE) – starkes Copyleft:
+Änderungen und Weitergabe müssen unter derselben Lizenz erfolgen. Auch die
+Nutzung über ein Netzwerk kann die Quellcode-Pflicht auslösen.
+
+Copyright (C) 2026 karst3nl and contributors.
+
 Hinweise zu eingebetteten Bibliotheken: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Deren Lizenzen bleiben unverändert.

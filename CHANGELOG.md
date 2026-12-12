@@ -16,6 +16,8 @@ Alle nennenswerten Änderungen an Werkstatt-Hub. Format orientiert sich an
 
 ### Geändert
 
+- Projektlizenz von MIT auf die GNU Affero General Public License v3.0
+  geändert. Drittkomponenten behalten ihre jeweiligen Lizenzen.
 - Standard-Datenverzeichnis ist jetzt `~/werkstatt-hub-data` statt eines
   relativen Pfads neben dem Checkout.
 - README und Direktstart führen zuerst den Ein-Befehl-Teststart und die
